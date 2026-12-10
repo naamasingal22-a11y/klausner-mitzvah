@@ -229,7 +229,7 @@ window.KZ = window.KZ || {};
     const c = $('#confetti'); const ctx = c.getContext('2d');
     const dpr = window.devicePixelRatio || 1;
     c.width = innerWidth * dpr; c.height = innerHeight * dpr; ctx.scale(dpr, dpr);
-    const colors = ['#C42F45', '#E0566A', '#8E1F2C', '#E39B2D', '#2E56A6', '#1C8576'];
+    const colors = ['#29A8E0', '#FFE14D', '#E03A5A', '#F2B300', '#0F9E7B', '#7048B0']; // תכלת הלוגו, מרקר, רימון, דבש, טורקיז, סגול
     const parts = Array.from({ length: n }, () => ({
       x: innerWidth / 2 + (Math.random() - .5) * 160, y: innerHeight * .35,
       vx: (Math.random() - .5) * 11, vy: -Math.random() * 11 - 4,

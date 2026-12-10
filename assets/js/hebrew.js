@@ -99,7 +99,10 @@
   function heRef(full) {
     if (!full) return '';
     const reason = String(full).split(' | ')[1];
-    const suffix = reason ? ` (${REASONS[reason.trim()] || reason.trim()})` : '';
+    // סיבה שלא מוכרת לנו לא מודפסת באנגלית בתוך טקסט עברי. כל וריאציה של חנוכה ("Chanukah Day 8 (on Shabbat)") → שבת חנוכה
+    const r = reason ? reason.trim() : '';
+    const he = REASONS[r] || (/^(Shabbat )?Chanukah/.test(r) ? 'שבת חנוכה' : '');
+    const suffix = he ? ` (${he})` : '';
     return cleanRef(full).split(/,\s*/).map((part, i) => {
       const m = part.match(/^(.*?)\s*(\d+):(\d+)(?:-(?:(\d+):)?(\d+))?$/);
       if (!m) {

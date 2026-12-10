@@ -47,9 +47,13 @@
       <div class="notice-big__icon">✋</div>
       <h2>רגע! קודם בודקים עם ההורים</h2>
       ${found ? `<div class="notice-big__found kbox">יצא לנו: <b>${esc(found)}</b><br><span>שבת, ${esc(KZ.fmtDate(bm.shabbat))}</span></div>` : ''}
+      <div class="notice-big__check">
+        <div>תאריך הלידה העברי: <b>${esc(bm.birthHeb || '')}</b></div>
+        <div>נולדת אחרי השקיעה? <b>${(bm.afterSunset ?? S.profile.afterSunset) ? 'כן' : 'לא'}</b></div>
+      </div>
       <p class="notice-big__lead">זה <b>חישוב של מחשב – לא החלטה סופית.</b> את התאריך ואת הפרשה קובעים ההורים יחד עם הגבאים, ולפעמים בוחרים שבת אחרת.</p>
       <ol class="notice-steps">
-        <li><b>הראו להורים</b> את מה שיצא.</li>
+        <li><b>הראו להורים</b> את מה שיצא – גם את תאריך הלידה העברי ואת "אחרי השקיעה".</li>
         <li><b>משהו לא נכון? כך משנים באתר:</b>
           <ul>
             <li>📅 <b>תאריך לידה</b> או <b>"נולדתי אחרי השקיעה"</b> – בטופס שבראש העמוד <a href="#/library/parasha" data-act="close-modal-go">"הפרשה שלי"</a> (ארון הספרים ← הפרשה שלי). משנים ולוחצים שוב "חשבו לי!".</li>
@@ -61,8 +65,10 @@
       <button class="btn btn--block btn--marker" data-act="close-modal">הבנתי – אבדוק עם ההורים</button>
     </div>`;
   }
-  // נכנס לתור החגיגות, כדי לא להתנגש בתג שנפתח באותו רגע
-  function queueNotice(bm) { KZ.queueCelebration({ html: noticeHTML(bm) }); }
+  // נכנס לתור החגיגות, כדי לא להתנגש בתג שנפתח באותו רגע.
+  // תמיד אחרון בתור, וחוזר פעם אחת בכל ביקור בעמוד הפרשה כל עוד לא נבדק עם ההורים
+  let noticeShown = false, offlineRetried = false;
+  function queueNotice(bm) { noticeShown = true; KZ.queueCelebration({ html: noticeHTML(bm) }); }
   KZ.actions['close-modal-go'] = (el) => { KZ.closeModal(); KZ.go(el.getAttribute('href')); };
 
   KZ.actions['bm-verify'] = () => {
@@ -112,7 +118,7 @@
     const sh = KZ.nextShabbat(r.date);
     const prev = KZ.prevShabbat(r.date);
     const bm = {
-      kind: kindOf(gender), birth, date: KZ.isoOf(r.date), dateHeb: r.dateHeb, birthHeb: r.birthHeb,
+      kind: kindOf(gender), birth, afterSunset: !!afterSunset, date: KZ.isoOf(r.date), dateHeb: r.dateHeb, birthHeb: r.birthHeb,
       shabbat: KZ.isoOf(sh), shabbatHeb: KZ.hebStr(sh), note: r.note, adarNote: r.adarNote,
     };
     try {
@@ -147,6 +153,9 @@
         <div id="calcResult">${resultHTML(S.bm)}</div>`;
     },
     mount(root) {
+      const bm0 = S.bm;
+      if (bm0 && bm0.offline && !offlineRetried && navigator.onLine !== false) { offlineRetried = true; KZ.computeMitzvah().then(() => { if (S.bm && !S.bm.offline) KZ.refresh(); }); }
+      else if (bm0 && !bm0.verified && (bm0.parashaHe || bm0.holidayHe) && !noticeShown) setTimeout(() => queueNotice(bm0), 600);
       const f = KZ.$('#calcForm', root);
       let gender = S.profile.gender;
       KZ.$$('[data-g]', f).forEach((b) => b.addEventListener('click', () => {
@@ -168,8 +177,8 @@
           KZ.$('#calcResult', root).innerHTML = resultHTML(bm);
           KZ.$('#calcResult', root).scrollIntoView({ behavior: 'smooth', block: 'start' });
           // קודם רואים את התוצאה, ואז קופצת ההודעה הגדולה
-          if (!bm.offline) setTimeout(() => queueNotice(bm), 1100);
-          if (bm.parashaHe) setTimeout(() => KZ.award('parasha:found', 15, 'גילית את הפרשה שלך'), 1150);
+          if (bm.parashaHe) setTimeout(() => KZ.award('parasha:found', 15, 'גילית את הפרשה שלך'), 1100);
+          if (!bm.offline) setTimeout(() => queueNotice(bm), 1150);
           if (genderChanged) KZ.updateChrome();
         } catch (err) {
           status.textContent = 'לא הצלחנו לחשב. בדקו את התאריך.';
@@ -185,8 +194,8 @@
     try {
       const bm = await compute(p.birth, p.afterSunset, p.gender);
       S.bm = bm; KZ.save();
-      if (!bm.offline) queueNotice(bm);
       if (bm.parashaHe) KZ.award('parasha:found', 15, 'גילית את הפרשה שלך');
+      if (!bm.offline) queueNotice(bm);
     } catch (e) { /* */ }
   };
 
@@ -203,7 +212,7 @@
         <section class="section grid-2">
           <div class="card">
             <h3>${icon('mic')} מקליט האימון</h3>
-            <p class="small muted">הקליטו את עצמכם קוראים, ואז הקשיבו: איפה עצרתם? איפה הדגשתם? ההקלטה נשארת רק במכשיר הזה.</p>
+            <p class="small muted">הקליטו את עצמכם קוראים, ואז הקשיבו: איפה עצרתם? איפה הדגשתם? ההקלטה לא נשמרת באתר. כדי לשמור אותה – לוחצים על "שמירה" לפני שיוצאים מהעמוד.</p>
             <div class="recorder" id="recorder"><button type="button" class="btn btn--sm" data-rec="start">${icon('mic')} הקלטה</button></div>
           </div>
           <div class="card">
@@ -278,14 +287,16 @@
           recStream = await navigator.mediaDevices.getUserMedia({ audio: true });
           const chunks = [];
           rec = new MediaRecorder(recStream);
+          const mime = rec.mimeType || 'audio/webm';
+          const ext = /mp4|aac|m4a/.test(mime) ? 'm4a' : /ogg/.test(mime) ? 'ogg' : 'webm';
           rec.ondataavailable = (ev) => { if (ev.data.size) chunks.push(ev.data); };
           rec.onstop = () => {
-            const blob = new Blob(chunks, { type: (rec && rec.mimeType) || 'audio/webm' });
+            const blob = new Blob(chunks, { type: mime });
             if (recURL) URL.revokeObjectURL(recURL);
             recURL = URL.createObjectURL(blob);
             if (recStream) recStream.getTracks().forEach((t) => t.stop());
             recStream = null;
-            idle(`<audio controls src="${recURL}" style="max-width:100%"></audio><a class="btn btn--sm btn--ghost" href="${recURL}" download="הקריאה-שלי.webm">${icon('download')} שמירה</a>`);
+            idle(`<audio controls src="${recURL}" style="max-width:100%"></audio><a class="btn btn--sm btn--ghost" href="${recURL}" download="הקריאה-שלי.${ext}">${icon('download')} שמירה</a>`);
             KZ.award('record:first', 10, 'הקלטת אימון ראשונה');
           };
           rec.start();

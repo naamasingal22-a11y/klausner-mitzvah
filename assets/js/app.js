@@ -19,15 +19,16 @@
       </div>
       <div class="stack small">
         <div class="body-item"><span class="e">🗺️</span><div><b>מפת המסע</b> – כל המפגשים של השנה, עם צ׳ק־אין אחרי כל אחד.</div></div>
-        <div class="body-item"><span class="e">🎯</span><div><b>אתגרים</b> – זהות, חברה, קהילה, ידע ומסורת.</div></div>
+        <div class="body-item"><span class="e">🎯</span><div><b>אתגרים</b> – זהות · חברה · קהילה · ידע ומסורת.</div></div>
         <div class="body-item"><span class="e">🌱</span><div><b>רימון של 613 גרעינים</b> – כל דבר שעושים ממלא אותו.</div></div>
         <div class="body-item"><span class="e">📜</span><div><b>ארון הספרים</b> – טעמים, סידור, הפרשה שלכם ומשחקים.</div></div>
       </div>
-      <button class="btn btn--block" data-next style="margin-top:16px">יאללה, מתחילים ←</button>`;
+      <button class="btn btn--block" data-next style="margin-top:16px">יאללה, מתחילים ←</button>
+      ${onboarding ? '<p class="center small" style="margin:12px 0 0">הורים? <a href="#/parents">לאזור ההורים ←</a></p>' : ''}`;
 
     const stepWho = () => `
       <h2>${onboarding ? 'נעים להכיר!' : 'עריכת פרופיל'}</h2>
-      <label class="field"><span>איך קוראים לך?</span><input class="input" name="name" value="${esc(draft.name)}" maxlength="40" autocomplete="given-name" placeholder="שם פרטי"></label>
+      <label class="field"><span>איך קוראים לך?</span><input class="input" name="name" value="${esc(draft.name)}" maxlength="40" autocomplete="given-name" placeholder="שם פרטי"><small>🔒 השם נשאר רק במכשיר הזה. אפשר גם כינוי.</small></label>
       <div class="field"><span>אני</span><div class="gender-pick">
         <button type="button" data-g="f" aria-pressed="${draft.gender === 'f'}">בת 👧</button>
         <button type="button" data-g="m" aria-pressed="${draft.gender === 'm'}">בן 👦</button>
@@ -119,7 +120,8 @@
     window.addEventListener('hashchange', KZ.route);
     KZ.route();
     if (migrated) return;
-    if (!S.onboarded) setTimeout(() => KZ.openProfile(true), 350);
+    // הורים שנכנסים ישר לאזור ההורים לא מקבלים את חלון ההרשמה של הילדים
+    if (!S.onboarded && location.hash.indexOf('#/parents') !== 0) setTimeout(() => KZ.openProfile(true), 350);
     else KZ.checkBadges();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();

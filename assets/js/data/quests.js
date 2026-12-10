@@ -159,7 +159,7 @@ KZ.quests = [
     { id: 'words', icon: '🔤', name: 'מילון מהלך', desc: '9 ומעלה בחידון המושגים.', hint: '9/10 בחידון המושגים', test: (S) => best(S, 'words') >= 9 },
     { id: 'capsule', icon: '⏳', name: 'קפסולת זמן', desc: 'חתמת מכתב לעצמך.', hint: 'חתמו מכתב בקפסולת הזמן', test: (S) => !!S.capsule.sealedAt },
     { id: 'journal', icon: '✍️', name: 'כותבים את המסע', desc: 'חמש רשומות ביומן.', hint: 'כתבו 5 רשומות ביומן', test: (S) => S.journal.length >= 5 },
-    { id: 'parasha', icon: '🔎', name: 'מצאתי את הפרשה', desc: 'גילית מתי הבר/בת מצווה ומה הפרשה.', hint: 'השתמשו במחשבון הפרשה', test: (S) => !!(S.bm && S.bm.parashaHe) },
+    { id: 'parasha', icon: '🔎', name: 'מצאתי את הפרשה', desc: 'מצאת את הפרשה – עכשיו בודקים עם ההורים.', hint: 'השתמשו במחשבון הפרשה', test: (S) => !!(S.bm && S.bm.parashaHe) },
     { id: 'explorer', icon: '🗝️', name: 'מפתחות הארון', desc: 'ביקרת בכל חדרי ארון הספרים.', hint: 'בקרו בכל המאגרים', test: (S) => LIB.every((k) => S.visited[k]) },
     { id: 'dvar', icon: '🗣️', name: 'דבר תורה בדרך', desc: 'מילאת את כל שלבי בונה דבר התורה.', hint: 'מלאו את כל השדות בבונה דבר התורה', test: (S) => ['verse', 'question', 'idea1', 'idea2', 'me'].every((k) => (S.dvar[k] || '').trim().length > 5) },
     { id: 'my-ear', icon: '🎯', name: 'הטעמים של הפרשה שלי', desc: '8 ומעלה בזיהוי טעמים מתוך הפסוקים שלך.', hint: '8/10 ב"זהו את הטעם" בתרגול מהפרשה', test: (S) => best(S, 'my-taam') >= 8 },

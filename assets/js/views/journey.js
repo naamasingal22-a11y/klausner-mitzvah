@@ -103,6 +103,9 @@
     if (a.future) return { ok: false, why: 'התחנה הזו תיפתח בשנה הבאה.' };
     if (a.opensOn && today < a.opensOn) return { ok: false, why: `הצ׳ק־אין ייפתח ב־${KZ.fmtDate(a.opensOn)}.` };
     if (a.date && today < a.date) return { ok: false, why: `הצ׳ק־אין ייפתח ביום המפגש (${KZ.fmtDate(a.date)}).` };
+    // אין תאריך: אי אפשר לסמן "הייתי שם" על מפגש שעוד לא היה. נפתח מהחודש המשוער של התחנה
+    // (או מיד, אם התחנה מסומנת openNow – למשל משהו שקורה לאורך כל השנה)
+    if (!a.date && !a.opensOn && !a.openNow && a.approx && today.slice(0, 7) < a.approx) return { ok: false, why: 'הצ׳ק־אין ייפתח כשייקבע תאריך למפגש.' };
     const max = a.repeat || 1;
     if (checkins(a.id).length >= max) return { ok: false, done: true, why: max > 1 ? `סימנת את כל ${max} הפעמים. כל הכבוד!` : '' };
     return { ok: true };

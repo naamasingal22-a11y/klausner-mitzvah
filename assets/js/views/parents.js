@@ -32,6 +32,16 @@
           <h1>אזור ההורים</h1>
           <p>תמונת מצב של שנת הבר/בת מצווה ב${esc(P.community)}: מה סוכם, מי אחראי/ת על מה, ואיפה עוד צריך ידיים. ${esc(P.schedulingNote)}</p></header>
 
+        <section class="section card parents-now">
+          <h2 style="margin-top:0">מה ההורים עושים עכשיו?</h2>
+          <ol class="parents-now__list">
+            <li><b>בודקים יחד את התאריך והפרשה.</b> האתר מחשב אותם מתאריך הלידה שהילדים הזינו, ושולח אותם לבדוק איתכם. בודקים את תאריך הלידה העברי, והאם הלידה הייתה אחרי השקיעה. אם משהו לא מתאים – מתקנים ב"הפרשה שלי", ומתאמים מול הגבאים.</li>
+            <li><b>רואים את ההתקדמות במכשיר של הילדים.</b> האתר לא שומר כלום בשרת, ולכן אין כאן רשימה. מבקשים מהילדים להראות את "האזור האישי".</li>
+            <li><b>גיבוי פעם בחודש.</b> באייפון, אם לא נכנסים לאתר בערך שבוע, הדפדפן עלול למחוק את ההתקדמות. כפתור "שמירת קובץ גיבוי" נמצא באזור האישי.</li>
+            <li><b>שאלות על תאריך, מפגש או אחריות?</b> כותבים בקבוצת ההורים.</li>
+          </ol>
+        </section>
+
         ${needs.length ? `<section class="need-owner"><h3 style="margin-top:0">🙋 מחפשים הורה אחראי/ת</h3>
           <ul class="practice">${needs.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>
           <p class="small" style="margin:8px 0 0">רוצים לקחת? כתבו בקבוצת ההורים.</p></section>` : ''}
@@ -50,21 +60,16 @@
             <tbody>${P.orgTasks.map((t) => `<tr><td><strong>${esc(t.task)}</strong></td><td>${esc(t.owner || '—')}</td><td>${esc(t.note)}</td><td>${tag(t.status, t.statusText)}</td></tr>`).join('')}</tbody>
           </table></div></section>
 
-        <section class="section grid-2">
+        <section class="section">
           <div class="card">
             <h3>${icon('info')} מה הילדים רואים באתר?</h3>
             <ul class="practice small">
               <li><b>מפת המסע</b> – כל פעילות היא תחנה. אחרי מפגש הילדים עושים "צ׳ק־אין", כותבים משפט רפלקציה ומוסיפים את הדמות מהקהילה לאלבום.</li>
-              <li><b>אתגרים</b> בארבעה צירים: זהות, חברה, קהילה, ידע ומסורת.</li>
+              <li><b>אתגרים</b> בארבעה צירים: זהות · חברה · קהילה · ידע ומסורת.</li>
               <li><b>רימון של 613 גרעינים</b> – כל פעולה ממלאת אותו, עם שלבים ותגים.</li>
               <li><b>ארון הספרים</b> – טעמים, סידור, עלייה לתורה, מחשבון פרשה וקורא עם טעמים.</li>
               <li>הכול נשמר <b>רק במכשיר של הילד/ה</b>; אין שרת ואין איסוף מידע.</li>
             </ul>
-          </div>
-          <div class="card">
-            <h3>${icon('pen')} איך מעדכנים את האתר?</h3>
-            <p class="small muted">כל התכנית יושבת בקובץ אחד: <code>assets/js/data/program.js</code>. כשנקבע תאריך – כותבים אותו בשדה <code>date</code>; כשמישהו לוקח אחריות – ממלאים <code>owner</code> ומשנים את <code>status</code>. השינוי יופיע מיד במפת המסע ובטבלאות כאן.</p>
-            <p class="small muted">אתגרים ותגים: <code>data/quests.js</code> · טעמים: <code>data/taamim.js</code> · סידור ומילון: <code>data/siddur.js</code>.</p>
             <button class="btn btn--sm btn--ghost no-print" onclick="window.print()">הדפסת העמוד</button>
           </div>
         </section>`;

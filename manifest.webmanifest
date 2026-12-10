@@ -5,8 +5,8 @@
   "dir": "rtl",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#F6F0E4",
-  "theme_color": "#C42F45",
+  "background_color": "#F1F8FC",
+  "theme_color": "#29A8E0",
   "icons": [
     { "src": "assets/img/rimon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
   ]
