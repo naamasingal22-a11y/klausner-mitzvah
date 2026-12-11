@@ -33,10 +33,19 @@
         <p class="muted">${C.openOn ? `ייפתח ב־${KZ.fmtDate(C.openOn)} – עוד ${days} ימים.` : 'נחתם.'} אין הצצות 😉</p></div>`;
     }
     return `<form class="capsule kbox" id="capsuleForm"><h3>⏳ קפסולת זמן</h3>
-      <p class="small muted">כתבו מכתב לעצמכם. אחרי החתימה הוא יינעל – ויפתח רק ביום שתבחרו (כדאי: יום הבר/בת מצווה).</p>
-      <label class="field"><span>המכתב</span><textarea class="textarea" name="text" required style="min-height:160px" placeholder="היי אני מהעתיד... עכשיו אני בן/בת 12, ומה שהכי מעסיק אותי זה...">${esc(C.text || '')}</textarea></label>
+      <p class="small muted">כתבו מכתב לעצמכם. אחרי החתימה הוא יינעל – ויפתח רק ביום שתבחרו (כדאי: יום הבר.בת מצווה).</p>
+      <label class="field"><span>המכתב</span><textarea class="textarea" name="text" required style="min-height:160px" placeholder="היי אני מהעתיד... עכשיו אני בן.בת 12, ומה שהכי מעסיק אותי זה...">${esc(C.text || '')}</textarea></label>
       <label class="field"><span>מתי לפתוח?</span><input class="input" type="date" name="openOn" required value="${esc(C.openOn || defaultOpen)}" min="${KZ.todayISO()}" style="max-width:220px"></label>
       <button class="btn btn--tch" type="submit">${icon('lock')} חתימה ונעילה</button></form>`;
+  }
+
+  // תזכורת גיבוי: באייפון, דפדפן שלא נכנסים אליו כשבוע עלול למחוק את ההתקדמות
+  const MONTH = 30 * 24 * 3600 * 1000;
+  function backupNote() {
+    const last = S.lastBackup;
+    if (last && Date.now() - last < MONTH) return `<p class="small" style="margin:0 0 10px">✓ הגיבוי האחרון: ${KZ.fmtDate(new Date(last))}</p>`;
+    if (KZ.seeds() < 30) return '';
+    return `<p class="note" role="status" style="margin:0 0 10px">⏰ ${last ? `עבר חודש מהגיבוי האחרון (${KZ.fmtDate(new Date(last))}).` : `עוד לא ${KZ.g('שמרת', 'שמרת', 'שמרתם')} גיבוי.`} כדאי לשמור קובץ גיבוי עכשיו.</p>`;
   }
 
   KZ.views.me = {
@@ -78,12 +87,13 @@
             <label class="field"><span>${esc(prompt)}</span><textarea class="textarea" name="text" required maxlength="2000"></textarea></label>
             <button class="btn btn--sm" type="submit">${icon('pen')} הוספה ליומן</button>
           </form>
-          ${S.journal.length ? S.journal.map((j) => `<div class="journal-entry"><div class="when">${KZ.fmtDate(new Date(j.at))}</div><h4>${esc(j.title)}</h4><p>${esc(j.text)}</p></div>`).join('') : '<p class="muted">כאן יופיעו כל המחשבות שכתבתם באתגרים ובתחנות.</p>'}
+          ${S.journal.length ? S.journal.map((j, i) => `<div class="journal-entry"><div class="when">${KZ.fmtDate(new Date(j.at))}</div><h4>${esc(j.title)}</h4><p>${esc(j.text)}</p><div class="journal-entry__tools"><button type="button" class="link-btn small" data-act="journal-edit" data-i="${i}">${icon('pen')} עריכה</button><button type="button" class="link-btn small" data-act="journal-delete" data-i="${i}">מחיקה</button></div></div>`).join('') : '<p class="muted">כאן יופיעו כל המחשבות שכתבתם באתגרים ובתחנות.</p>'}
         </section>
 
         <section class="section card card--flat">
           <h3>${icon('download')} גיבוי ושחזור</h3>
-          <p class="small muted">כל ההתקדמות נשמרת רק בדפדפן הזה. כדאי לשמור קובץ גיבוי מדי פעם – ואפשר לטעון אותו במכשיר אחר.</p>
+          <p class="small muted">כל ההתקדמות נשמרת רק בדפדפן הזה. כדאי לשמור קובץ גיבוי פעם בחודש – ואפשר לטעון אותו במכשיר אחר.</p>
+          ${backupNote()}
           <div class="btn-row">
             <button class="btn btn--sm btn--ghost" data-act="export">${icon('download')} שמירת קובץ גיבוי</button>
             <label class="btn btn--sm btn--ghost" style="cursor:pointer">${icon('upload')} טעינת גיבוי<input type="file" accept="application/json,.json" id="importFile" hidden></label>
@@ -143,8 +153,8 @@
     KZ.modal(`<h2>דמות חדשה באלבום</h2>
       <form id="albumForm">
         <label class="field"><span>שם</span><input class="input" name="name" required maxlength="60"></label>
-        <label class="field"><span>מי זה/זו? (תפקיד, קשר לקהילה)</span><input class="input" name="role" maxlength="80"></label>
-        <label class="field"><span>משהו שלמדתי ממנו/ה</span><textarea class="textarea" name="learned" maxlength="400" style="min-height:80px"></textarea></label>
+        <label class="field"><span>מי זה.זו? (תפקיד, קשר לקהילה)</span><input class="input" name="role" maxlength="80"></label>
+        <label class="field"><span>משהו שלמדתי ממנו.ה</span><textarea class="textarea" name="learned" maxlength="400" style="min-height:80px"></textarea></label>
         <label class="field"><span>איפה נפגשנו?</span><input class="input" name="activity" maxlength="80" placeholder="בבית הכנסת, בקידוש, בטיול..."></label>
         <button class="btn btn--block" type="submit">הוספה לאלבום</button>
       </form>`, {
@@ -171,6 +181,30 @@
     a.download = `המסע-שלי-${(S.profile.name || 'גיבוי').replace(/\s+/g, '-')}-${KZ.todayISO()}.json`;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    S.lastBackup = Date.now(); KZ.save(); KZ.refresh();
+  };
+
+  // עריכה ומחיקה של רשומה ביומן
+  KZ.actions['journal-edit'] = (el) => {
+    const j = S.journal[+el.dataset.i]; if (!j) return;
+    KZ.modal(`<h2>עריכת רשומה</h2><p class="small muted">${esc(j.title)}</p>
+      <form id="jEdit"><textarea class="textarea" name="text" required maxlength="2000">${esc(j.text)}</textarea>
+      <div class="btn-row" style="margin-top:10px"><button class="btn" type="submit">${icon('check')} שמירה</button><button class="btn btn--ghost" type="button" data-act="close-modal">ביטול</button></div></form>`, {
+      onMount(m) {
+        KZ.$('#jEdit', m).addEventListener('submit', (e) => {
+          e.preventDefault();
+          const text = e.target.text.value.trim(); if (!text) return;
+          j.text = text; KZ.save(); KZ.closeModal(); KZ.refresh(); KZ.toast('הרשומה עודכנה ✓');
+        });
+      },
+    });
+  };
+  KZ.actions['journal-delete'] = (el) => {
+    const i = +el.dataset.i; const j = S.journal[i]; if (!j) return;
+    KZ.modal(`<h2>למחוק את הרשומה?</h2><p>"${esc(j.text.length > 80 ? j.text.slice(0, 80) + '…' : j.text)}"</p><p class="small muted">אי אפשר לבטל את המחיקה (אלא אם יש לכם קובץ גיבוי).</p>
+      <div class="btn-row"><button class="btn" data-yes style="background:var(--pom-deep)">כן, למחוק</button><button class="btn btn--ghost" data-act="close-modal">ביטול</button></div>`, {
+      onMount(m) { KZ.$('[data-yes]', m).addEventListener('click', () => { S.journal.splice(i, 1); KZ.save(); KZ.closeModal(); KZ.refresh(); }); },
+    });
   };
   KZ.actions.reset = () => {
     KZ.modal(`<h2>להתחיל מחדש?</h2><p>כל הגרעינים, התגים, היומן והאלבום יימחקו מהמכשיר הזה. אם יש לכם קובץ גיבוי – אפשר יהיה לטעון אותו שוב.</p>

@@ -26,7 +26,7 @@
       <div class="quest__top">${KZ.pillarTag(q.pillar)}<span class="tag tag--seed">‎+${q.seeds}</span></div>
       <h3>${esc(q.title)}</h3>
       <p>${esc(q.desc)}</p>
-      <div class="small faint">${q.id === weeklyId ? '⭐ אתגר השבוע · ' : ''}${max > 1 ? `${n}/${max} פעמים` : done ? 'בוצע ✓' : ''}</div>
+      <div class="small faint">${[q.id === weeklyId ? '⭐ אתגר השבוע' : '', max > 1 ? `${n}/${max} פעמים` : done ? 'בוצע ✓' : ''].filter(Boolean).join(' · ')}</div>
     </button>`;
   }
 
@@ -64,13 +64,13 @@
       <p>${esc(q.desc)}</p>
       ${q.link ? `<p><a class="btn btn--ghost btn--sm" href="${q.link.href}">${icon('book')} ${esc(q.link.label)}</a></p>` : ''}
       ${prev ? `<div class="note" style="margin-bottom:12px">✓ ${max > 1 ? `ביצעת ${n} מתוך ${max} פעמים` : 'ביצעת את האתגר'} · ${KZ.fmtDate(new Date(prev.at))}${prev.note ? `<br>"${esc(prev.note)}"` : ''}</div>` : ''}
-      ${q.auto ? `<p class="note">האתגר הזה יסומן אוטומטית כשתחתמו את המכתב בקפסולת הזמן.</p>` : ''}
+      ${q.auto ? `<p class="note">${esc(q.autoNote || 'האתגר הזה יסומן אוטומטית כשתחתמו את המכתב בקפסולת הזמן.')}</p>` : ''}
       ${canDo ? `<form id="questForm">
         ${q.album ? `
           <div class="figure-box"><h4>🖼️ כרטיס לאלבום הקהילה</h4>
             <div class="grid-2" style="gap:8px">
               <label class="field" style="margin:0"><span class="small">את מי ראיינתי?</span><input class="input" name="fname" required maxlength="60"></label>
-              <label class="field" style="margin:0"><span class="small">מי זה/זו? (תפקיד, קשר לקהילה)</span><input class="input" name="frole" maxlength="80"></label>
+              <label class="field" style="margin:0"><span class="small">מי זה.זו? (תפקיד, קשר לקהילה)</span><input class="input" name="frole" maxlength="80"></label>
             </div>
             <label class="field" style="margin:8px 0 0"><span class="small">הדבר הכי מעניין ששמעתי</span><textarea class="textarea" name="flearn" maxlength="400" style="min-height:70px"></textarea></label>
           </div>` : q.prompt ? `<label class="field"><span>${esc(q.prompt)}</span><textarea class="textarea" name="note" maxlength="1500" placeholder="כמה מילים מספיקות – זה נשמר ביומן שלך"></textarea></label>` : ''}

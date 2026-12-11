@@ -199,14 +199,14 @@
           </div>
         </li>`;
       }).join('')}</ol>
-      <p class="note">🎶 את המנגינות לומדים מהמורה או מהבעל/ת קורא/ת של הקהילה. בקורס לומדים לזהות את הטעמים ולהבין את מבנה הפסוק – וזה מה שעושה את לימוד המנגינה להרבה יותר קל.</p>`;
+      <p class="note">🎶 את המנגינות לומדים מהמורה או מהבעל.ת קורא.ת של הקהילה. בקורס לומדים לזהות את הטעמים ולהבין את מבנה הפסוק – וזה מה שעושה את לימוד המנגינה להרבה יותר קל.</p>`;
   }
 
   let st = null; // מצב השיעור הפתוח
   function lessonSkeleton(l, i) {
     return `${KZ.libCrumbs('לומדים טעמים')}
       <header class="page-head c-head"><span class="overline">שיעור ${i + 1} מתוך ${LESSONS().length}</span><h1>${l.emoji} ${esc(l.title)}</h1><p>${esc(l.goal)}</p></header>
-      ${l.audio ? `<div class="card card--flat" style="margin-bottom:14px"><strong>🎵 הקשיבו לבעל/ת הקורא/ת:</strong><audio controls src="${esc(l.audio)}" style="width:100%;margin-top:8px"></audio></div>` : ''}
+      ${l.audio ? `<div class="card card--flat" style="margin-bottom:14px"><strong>🎵 הקשיבו לבעל.ת הקורא.ת:</strong><audio controls src="${esc(l.audio)}" style="width:100%;margin-top:8px"></audio></div>` : ''}
       <div class="c-dots" id="cDots"></div>
       <div class="card c-stage" id="cStage"></div>
       <div class="c-nav" id="cNav"></div>`;
@@ -285,7 +285,7 @@
     render([id]) {
       const i = idxOf(id);
       if (i < 0) return overviewHTML();
-      if (!isOpen(i)) return `${overviewHTML()}`;
+      if (!isOpen(i)) return `<p class="note" role="status">🔒 השיעור "${esc(LESSONS()[i].title)}" נפתח אחרי השיעור הקודם. הנה כל השיעורים:</p>${overviewHTML()}`;
       return lessonSkeleton(LESSONS()[i], i);
     },
     mount(root, [id]) {

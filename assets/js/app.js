@@ -15,7 +15,7 @@
       <div class="center">
         <div class="onb-logo"><span class="logo" aria-label="קהילת קלוזנר"><small>קהילת</small><b>קלוזנר</b><i>KEHILLAT KLAUSNER</i></span></div>
         <h2 style="padding:0">ברוכים הבאים <span class="mark">למסע!</span></h2>
-        <p>זו השנה שלכם – שנת הבר/בת מצווה. האתר ילווה אתכם לאורך כל הדרך:</p>
+        <p>זו השנה שלכם – שנת הבר.בת מצווה. האתר ילווה אתכם לאורך כל הדרך:</p>
       </div>
       <div class="stack small">
         <div class="body-item"><span class="e">🗺️</span><div><b>מפת המסע</b> – כל המפגשים של השנה, עם צ׳ק־אין אחרי כל אחד.</div></div>

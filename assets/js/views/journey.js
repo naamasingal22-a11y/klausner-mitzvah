@@ -81,7 +81,7 @@
             <div class="legend"><span><i class="l-done"></i>הייתי</span><span><i class="l-next"></i>הבאה</span><span><i class="l-me"></i>היום שלי</span></div>
           </div>
           ${!S.profile.gender ? '' : `<label class="check small" style="margin-top:10px"><input type="checkbox" id="showAll" ${showAll ? 'checked' : ''}> להציג גם את התחנות ${S.profile.gender === 'f' ? 'של הבנים' : 'של הבנות'}</label>`}
-          ${S.bm ? '' : `<p class="small muted" style="margin:10px 0 0">⭐ רוצים לראות על המפה את היום שלכם? <a href="#/library/parasha">חשבו את תאריך ה${KZ.g('בר מצווה', 'בת מצווה', 'בר/בת מצווה')}</a>.</p>`}
+          ${S.bm ? '' : `<p class="small muted" style="margin:10px 0 0">⭐ רוצים לראות על המפה את היום שלכם? <a href="#/library/parasha">חשבו את תאריך ה${KZ.g('בר מצווה', 'בת מצווה', 'בר.בת מצווה')}</a>.</p>`}
         </div>
         <div class="journey"><svg class="journey__path" aria-hidden="true"></svg><div class="stations">${stations}</div></div>
         <p class="note">📅 ${esc(KZ.program.schedulingNote)}</p>`;
@@ -118,7 +118,7 @@
     const past = checkins(a.id);
     const statusLine = a.status === 'need'
       ? `<div><b>מארגנים</b><span>מחפשים הורה שירים את זה – ${KZ.g('ספר', 'ספרי', 'ספרו')} להורים! 😉</span></div>`
-      : a.owner ? `<div><b>מארגנים</b><span>${esc(a.owner)}</span></div>` : '';
+      : a.status === 'ok' ? '<div><b>מארגנים</b><span>יש הורה שמארגן את זה ✓</span></div>' : '';
     const html = `
       <div style="font-size:42px;line-height:1">${a.emoji}</div>
       <h2 style="margin-top:8px">${esc(a.title)}</h2>
@@ -138,13 +138,14 @@
             <h4>🤝 הדמות מהקהילה שפגשנו (לא חובה)</h4>
             <div class="grid-2" style="gap:8px">
               <label class="field" style="margin:0"><span class="small">שם</span><input class="input" name="fname" maxlength="60"></label>
-              <label class="field" style="margin:0"><span class="small">מי זה/זו? (תפקיד, קשר לקהילה)</span><input class="input" name="frole" maxlength="80"></label>
+              <label class="field" style="margin:0"><span class="small">מי זה.זו? (תפקיד, קשר לקהילה)</span><input class="input" name="frole" maxlength="80"></label>
             </div>
-            <label class="field" style="margin:8px 0 0"><span class="small">משהו שלמדתי ממנו/ה</span><input class="input" name="flearn" maxlength="200"></label>
+            <label class="field" style="margin:8px 0 0"><span class="small">משהו שלמדתי ממנו.ה</span><input class="input" name="flearn" maxlength="200"></label>
           </div>
           <button class="btn btn--block" type="submit">${icon('check')} צ׳ק־אין · ‎+${a.seeds} גרעינים</button>
         </form>` : `<p class="note">${esc(st.why || '')}</p>`}`;
     KZ.modal(html, {
+      focus: 'heading',
       onMount(m) {
         const f = KZ.$('#checkinForm', m); if (!f) return;
         f.addEventListener('submit', (e) => {

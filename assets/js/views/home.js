@@ -17,7 +17,7 @@
     if (!bm || !bm.date) {
       return `<a class="card card--link" href="#/library/parasha">
         <span class="overline">היום הגדול</span>
-        <h3>מתי ${KZ.g('הבר מצווה', 'הבת מצווה', 'הבר/בת מצווה')} שלי?</h3>
+        <h3>מתי ${KZ.g('הבר מצווה', 'הבת מצווה', 'הבר.בת מצווה')} שלי?</h3>
         <p class="muted small">הכניסו תאריך לידה – ונחשב את התאריך העברי, השבת והפרשה שלכם.</p>
         <span class="btn btn--sm btn--soft">${icon('calendar')} לחישוב</span></a>`;
     }
@@ -58,6 +58,15 @@
     </div>`;
   }
 
+  // מתי התחנה. בלי תאריך, כשהחודש המשוער כבר עבר – לא מראים את הנוסח הישן ("סוף אוקטובר…"),
+  // אלא אומרים את האמת: עוד לא נקבע. (תחנות שחוזרות לאורך השנה – נשארות עם הנוסח שלהן)
+  function whenText(a) {
+    if (a.date) return KZ.fmtDate(a.date);
+    const ongoing = a.opensOn || a.openNow || (a.repeat || 1) > 1;
+    if (!ongoing && a.approx && KZ.todayISO().slice(0, 7) > a.approx) return 'התאריך עוד לא נקבע – נעדכן כאן.';
+    return a.when;
+  }
+
   function nextStationCard() {
     const list = KZ.journeyList ? KZ.journeyList() : [];
     const next = list.find((a) => !a.me && !a.future && !(S.checkins[a.id] || []).length);
@@ -66,7 +75,7 @@
       <span class="overline">התחנה הבאה במסע</span>
       <div class="next-card"><div class="next-card__emoji">${next.emoji}</div>
       <div><h3 style="margin:0 0 4px">${esc(next.title)}</h3>
-      <div class="muted small">${icon('calendar')} ${esc(next.date ? KZ.fmtDate(next.date) : next.when)}</div></div></div>
+      <div class="muted small">${icon('calendar')} ${esc(whenText(next))}</div></div></div>
     </button>`;
   }
 
@@ -113,7 +122,7 @@
           <span class="hero__kicker">קהילת קלוזנר · ${KZ.program.year}</span>
           <h1>${greeting()}</h1>
           <hr class="hero__rule">
-          <span class="hero__sub">המסע שלי ל${KZ.g('בר מצווה', 'בת מצווה', 'בר/בת מצווה')}</span>
+          <span class="hero__sub">המסע שלי ל${KZ.g('בר מצווה', 'בת מצווה', 'בר.בת מצווה')}</span>
           <div class="level-card">
             <div class="level-card__top">
               <div class="level-name"><span>${lv.icon}</span>${esc(lv.name)}</div>

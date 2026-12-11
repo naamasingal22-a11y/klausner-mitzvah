@@ -86,7 +86,7 @@ window.KZ = window.KZ || {};
     capsule: { text: '', sealedAt: null, openOn: '' },
     dvar: {},
     visited: {},
-    bm: null,         // תוצאת חישוב הבר/בת מצווה
+    bm: null,         // תוצאת חישוב הבר.בת מצווה
     settings: { fs: 1 },
   });
 
@@ -108,8 +108,9 @@ window.KZ = window.KZ || {};
   function importState(obj) { if (!obj || typeof obj !== 'object' || !obj.awards) throw new Error('bad'); Object.keys(S).forEach((k) => delete S[k]); Object.assign(S, deepMerge(DEFAULT(), obj)); save(); }
 
   /* ---------- פנייה מגדרית ---------- */
-  // g('זכר','נקבה','ניטרלי') – אם לא נבחר, מחזיר את הניטרלי (או זכר/נקבה)
-  const g = (m, f, n) => (S.profile.gender === 'm' ? m : S.profile.gender === 'f' ? f : (n ?? `${m}/${f}`));
+  // g('זכר','נקבה','ניטרלי') – אם לא נבחר, מחזיר את הניטרלי (או צורה עם נקודה: "יודע.ת")
+  const dotForm = (m, f) => (f.startsWith(m) && f.length > m.length ? `${m}.${f.slice(m.length)}` : `${m}.${f}`);
+  const g = (m, f, n) => (S.profile.gender === 'm' ? m : S.profile.gender === 'f' ? f : (n ?? dotForm(m, f)));
   const firstName = () => (S.profile.name || '').trim().split(/\s+/)[0] || '';
 
   /* ---------- משחוק ---------- */
@@ -185,7 +186,25 @@ window.KZ = window.KZ || {};
     const st = modalState; modalState = null;
     document.removeEventListener('keydown', st.onKey);
     $('#modal-root').innerHTML = ''; document.body.style.overflow = '';
+    setPageInert(false);
     return st;
+  }
+  // כשחלון פתוח – כל מה שמאחוריו "רדום": אי אפשר להגיע אליו במקלדת או בקורא מסך
+  function setPageInert(on) {
+    Array.from(document.body.children).forEach((el) => {
+      if (el.id === 'modal-root' || el.id === 'toast-root' || el.tagName === 'SCRIPT' || el.tagName === 'svg') return;
+      if (on) el.setAttribute('inert', ''); else el.removeAttribute('inert');
+    });
+  }
+  const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+  // Tab ו-Shift+Tab מסתובבים בתוך החלון, ולא בורחים לעמוד שמאחוריו
+  function trapTab(e, m) {
+    const items = Array.from(m.querySelectorAll(FOCUSABLE)).filter((el) => el.offsetParent !== null || el === document.activeElement);
+    if (!items.length) { e.preventDefault(); return; }
+    const first = items[0], last = items[items.length - 1];
+    if (!m.contains(document.activeElement)) { e.preventDefault(); first.focus(); return; }
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   }
   function modal(html, opts = {}) {
     const prev = teardownModal(); if (prev && prev.onDrop) prev.onDrop();
@@ -196,12 +215,20 @@ window.KZ = window.KZ || {};
     document.body.style.overflow = 'hidden';
     const bd = $('[data-backdrop]', root);
     bd.addEventListener('mousedown', (e) => { if (e.target === bd) closeModal(); });
-    const onKey = (e) => { if (e.key === 'Escape') closeModal(); };
+    const m = $('.modal', root);
+    const onKey = (e) => {
+      if (e.key === 'Escape') closeModal();
+      else if (e.key === 'Tab') trapTab(e, $('.modal', root) || m);
+    };
     document.addEventListener('keydown', onKey);
     modalState = { sticky: !!opts.sticky, onKey, onClose: opts.onClose, onDrop: opts.onDrop, prevFocus };
-    const m = $('.modal', root);
+    setPageInert(true);
     if (opts.onMount) opts.onMount(m);
-    const f = $('input, textarea, select', m) || $('h2', m);
+    // הכותרת נותנת לחלון את השם שלו (לקורא מסך)
+    const title = $('h2', m);
+    if (title) { title.id = title.id || 'modal-title'; m.setAttribute('aria-labelledby', title.id); }
+    // focus: 'heading' – מתחילים מהכותרת (למשל בחלון תחנה, כדי שהמקלדת בטלפון לא תקפוץ ותסתיר אותו)
+    const f = opts.focus === 'heading' ? title : ($('input, textarea, select', m) || title);
     if (f) { if (f.tagName === 'H2') f.setAttribute('tabindex', '-1'); setTimeout(() => f.focus({ preventScroll: true }), 30); }
     return m;
   }
@@ -319,7 +346,7 @@ window.KZ = window.KZ || {};
     if (view.mount) view.mount(main, parts.slice(1));
     const tab = view.tab || name;
     $$('[data-nav]').forEach((a) => a.classList.toggle('active', a.dataset.nav === tab));
-    document.title = (view.title ? (typeof view.title === 'function' ? view.title(parts.slice(1)) : view.title) + ' · ' : '') + 'המסע לבר/בת מצווה · קהילת קלוזנר';
+    document.title = (view.title ? (typeof view.title === 'function' ? view.title(parts.slice(1)) : view.title) + ' · ' : '') + 'המסע לבר.בת מצווה · קהילת קלוזנר';
     if (!route.keepScroll) window.scrollTo(0, 0);
     route.keepScroll = false;
   }

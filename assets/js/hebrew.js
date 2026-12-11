@@ -1,5 +1,5 @@
 /* =========================================================
-   hebrew.js – תאריך עברי, גימטריה, חישוב בר/בת מצווה,
+   hebrew.js – תאריך עברי, גימטריה, חישוב בר.בת מצווה,
    Hebcal (פרשות), ספריא (טקסט עם טעמים), וניתוח טעמים בטקסט
    ========================================================= */
 (function (KZ) {
@@ -33,7 +33,7 @@
   const isLeap = (y) => ((7 * y + 1) % 19) < 7;
   const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
 
-  // חישוב יום הבר/בת מצווה: אותו יום עברי, 13 (בן) / 12 (בת) שנים אחרי
+  // חישוב יום הבר.בת מצווה: אותו יום עברי, 13 (בן) / 12 (בת) שנים אחרי
   function mitzvahDate(birthISO, afterSunset, age) {
     let birth = KZ.parseISO(birthISO);
     if (!birth) return null;
@@ -42,7 +42,7 @@
     const ty = hb.y + age;
     let tm = hb.m;
     const leap = isLeap(ty);
-    if (tm === 'Adar' && leap) tm = 'Adar II';           // נולד/ה באדר בשנה רגילה → אדר ב׳ (המנהג הנפוץ)
+    if (tm === 'Adar' && leap) tm = 'Adar II';           // נולד.ה באדר בשנה רגילה → אדר ב׳ (המנהג הנפוץ)
     else if ((tm === 'Adar I' || tm === 'Adar II') && !leap) tm = 'Adar';
     const approx = new Date(birth); approx.setFullYear(birth.getFullYear() + age);
     const find = (day) => {

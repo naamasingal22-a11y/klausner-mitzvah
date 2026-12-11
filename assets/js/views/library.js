@@ -1,6 +1,6 @@
 /* =========================================================
    library.js – ארון הספרים: מרכז המאגרים, הסידור, העלייה לתורה,
-   מדריך הגבאי/ת, מילון מושגים ובונה דבר תורה
+   מדריך הגבאי.ת, מילון מושגים ובונה דבר תורה
    ========================================================= */
 (function (KZ) {
   'use strict';
@@ -10,12 +10,12 @@
   const SECTIONS = [
     { id: 'course', title: 'לומדים טעמים – קורס', desc: '9 שיעורים קצרים מאפס: מה הם הטעמים, איך הם מחלקים את הפסוק, ומשפחה אחרי משפחה.', icon: 'seedling', color: 'honey' },
     { id: 'taamim', title: 'טעמי המקרא', desc: 'כל 26 הטעמים, המשפחות שלהם וזכוכית מגדלת שמזהה טעמים בכל פסוק.', icon: 'music', color: 'tch' },
-    { id: 'parasha', title: 'הפרשה שלי', desc: 'מחשבון: התאריך העברי, השבת והפרשה של הבר/בת מצווה שלכם.', icon: 'calendar', color: 'honey' },
+    { id: 'parasha', title: 'הפרשה שלי', desc: 'מחשבון: התאריך העברי, השבת והפרשה של הבר.בת מצווה שלכם.', icon: 'calendar', color: 'honey' },
     { id: 'practice', title: 'תרגול מהפרשה שלי', desc: 'משחקי טעמים על הפסוקים של העלייה שלכם, ומעקב קריאה פסוק אחרי פסוק.', icon: 'target', color: 'honey' },
     { id: 'reader', title: 'קורא הפרשה', desc: 'קוראים את הפרשה עם טעמים, בלי טעמים או כמו בספר תורה – ומקליטים את עצמכם.', icon: 'scroll', color: 'pom' },
     { id: 'siddur', title: 'מפת הסידור', desc: 'מה קורה בכל רגע בתפילה, מה עושים בגוף ומה עונים. היילייטס ופרקטיקה.', icon: 'book', color: 'teal' },
     { id: 'aliyah', title: 'העלייה לתורה', desc: 'צעד אחר צעד – מהרגע שקוראים לכם בשם ועד "יישר כוח".', icon: 'stairs', color: 'pom' },
-    { id: 'gabbai', title: 'מדריך הגבאי/ת הצעיר/ה', desc: 'לסטאז׳ הגבאות: מה עושים לפני, בזמן ואחרי התפילה.', icon: 'clipboard', color: 'honey' },
+    { id: 'gabbai', title: 'מדריך הגבאי.ת הצעיר.ה', desc: 'לסטאז׳ הגבאות: מה עושים לפני, בזמן ואחרי התפילה.', icon: 'clipboard', color: 'honey' },
     { id: 'dvar', title: 'בונה דבר התורה', desc: 'שלב אחר שלב, מהפסוק ועד התודות. נשמר אצלכם.', icon: 'chat', color: 'teal' },
     { id: 'glossary', title: 'מילון מושגים', desc: 'מפטיר? הגבהה? חיוב? כל המילים של בית הכנסת.', icon: 'alef', color: 'tch' },
   ];
@@ -47,7 +47,7 @@
           <ul class="practice">
             <li><a href="https://www.sefaria.org.il/" target="_blank" rel="noopener">ספריא</a> – כל ארון הספרים היהודי, חינם, עם טעמים ותרגומים.</li>
             <li><a href="https://www.hebcal.com/sedrot/?i=on" target="_blank" rel="noopener">Hebcal</a> – לוח הפרשות לכל שנה.</li>
-            <li>הבעל/ת קורא/ת והגבאים של המניין – המקור הכי טוב למנגינה ולמנהגים שלנו.</li>
+            <li>הבעל.ת קורא.ת והגבאים של המניין – המקור הכי טוב למנגינה ולמנהגים שלנו.</li>
           </ul>
         </section>`;
     },
@@ -71,7 +71,7 @@
   const siddurTabs = () => [...KZ.siddur.services.map((s) => ({ id: s.id, name: s.name, emoji: s.emoji })), ...EXTRA_TABS];
   KZ.siddurTabIds = () => siddurTabs().map((t) => t.id);
   const isService = (tab) => KZ.siddur.services.some((s) => s.id === tab);
-  // גרסה 2: כל חלק מתחלק לכמה צעדים קטנים. מי שהתחיל/ה בסיור הישן מתחיל/ה מחדש
+  // גרסה 2: כל חלק מתחלק לכמה צעדים קטנים. מי שהתחיל.ה בסיור הישן מתחיל.ה מחדש
   // (הסימון "סיימת" והגרעינים שכבר התקבלו – נשארים)
   const TOUR_V = 2;
   const tourOf = (tab) => {
@@ -203,7 +203,7 @@
           <button type="button" data-act="siddur-mode" data-m="tour" aria-pressed="${siddurMode === 'tour'}">🚶 צעד אחר צעד</button>
           <button type="button" data-act="siddur-mode" data-m="map" aria-pressed="${siddurMode === 'map'}">🗺️ כל המפה (לעיון)</button>
         </div>
-        <div class="seg service-tabs" role="tablist">${tabs.map((t) => `<button type="button" aria-pressed="${t.id === siddurTab}" data-act="siddur-tab" data-id="${t.id}">${t.emoji} ${esc(t.name)}${S.siddurTour && S.siddurTour[t.id] && S.siddurTour[t.id].done ? ' ✓' : ''}</button>`).join('')}</div>
+        <div class="seg service-tabs" role="group" aria-label="איזו תפילה">${tabs.map((t) => `<button type="button" aria-pressed="${t.id === siddurTab}" data-act="siddur-tab" data-id="${t.id}">${t.emoji} ${esc(t.name)}${S.siddurTour && S.siddurTour[t.id] && S.siddurTour[t.id].done ? ' ✓' : ''}</button>`).join('')}</div>
         ${siddurMode === 'tour' ? '<div id="tour"></div>' : mapHTML(siddurTab)}
         <section class="section card weekly">
           <h3>🧩 עוד בדיקה: מה בא קודם?</h3>
@@ -432,19 +432,21 @@
     },
   };
 
-  /* ---------- מדריך הגבאי/ת ---------- */
+  /* ---------- מדריך הגבאי.ת ---------- */
   KZ.libSections.gabbai = {
     render() {
       const G = KZ.gabbai;
-      return `${crumbs('מדריך הגבאי/ת הצעיר/ה')}
-        <header class="page-head"><span class="overline">לסטאז׳ הגבאות</span><h1>מדריך הגבאי/ת הצעיר/ה</h1><p>${esc(G.intro)}</p></header>
+      return `${crumbs('מדריך הגבאי.ת הצעיר.ה')}
+        <header class="page-head"><span class="overline">לסטאז׳ הגבאות</span><h1>מדריך הגבאי.ת הצעיר.ה</h1><p>${esc(G.intro)}</p></header>
         <div class="grid-2">${G.phases.map((p) => `<div class="card"><h3>${p.e} ${esc(p.t)}</h3><ul class="practice">${p.items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}</div>
         <section class="section card weekly"><h3>שלושה סודות של גבאים טובים</h3><ul class="practice">${G.tips.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
-          <div class="btn-row" style="margin-top:10px"><button class="btn btn--sm" data-act="open-station" data-id="gabbaut">לתחנת סטאז׳ הגבאות</button><button class="btn btn--sm btn--ghost" data-act="open-quest" data-id="kn-gabbai">אתגר: שאלו את הגבאי/ת</button></div></section>`;
+          <div class="btn-row" style="margin-top:10px"><button class="btn btn--sm" data-act="open-station" data-id="gabbaut">לתחנת סטאז׳ הגבאות</button><button class="btn btn--sm btn--ghost" data-act="open-quest" data-id="kn-gabbai">אתגר: שאלו את הגבאי.ת</button></div></section>`;
     },
   };
 
   /* ---------- מילון מושגים ---------- */
+  // "הַגְבָּהָה" / "הגבהה" / "גבהה" – כולם מוצאים את אותה מילה
+  const normGloss = (s) => String(s).replace(/[\u0591-\u05C7]/g, '').replace(/(^|[\s"'(])ה(?=[\u05D0-\u05EA]{2,})/g, '$1').toLowerCase();
   KZ.libSections.glossary = {
     render() {
       return `${crumbs('מילון מושגים')}
@@ -456,8 +458,8 @@
     mount(root) {
       const inp = KZ.$('#glossSearch', root);
       inp.addEventListener('input', () => {
-        const v = inp.value.trim();
-        KZ.$$('.gloss-item', root).forEach((el) => { el.hidden = v && !el.dataset.k.includes(v); });
+        const v = normGloss(inp.value.trim());
+        KZ.$$('.gloss-item', root).forEach((el) => { el.hidden = v && !normGloss(el.dataset.k).includes(v); });
       });
     },
   };
@@ -473,7 +475,7 @@
         <div class="grid-2" style="align-items:start">
           <div class="card"><h2>הדרך</h2><ol class="steps">${D.steps.map((s) => `<li><h4>${esc(s.t)}</h4><p>${esc(s.d)}</p></li>`).join('')}</ol></div>
           <form class="card" id="dvarForm"><h2>הטיוטה שלי</h2>
-            ${D.fields.map((f) => `<label class="field"><span>${esc(f.label)}</span><textarea class="textarea" name="${f.k}" placeholder="${esc(f.ph)}" style="min-height:${f.k === 'me' ? 110 : 80}px">${esc(S.dvar[f.k] || '')}</textarea></label>`).join('')}
+            ${D.fields.map((f) => `<label class="field"><span>${esc(f.label)} <small class="saved-flag" data-saved="${f.k}" aria-live="polite"></small></span><textarea class="textarea" name="${f.k}" placeholder="${esc(f.ph)}" style="min-height:${f.k === 'me' ? 110 : 80}px">${esc(S.dvar[f.k] || '')}</textarea></label>`).join('')}
             <div class="btn-row"><button type="button" class="btn btn--ghost btn--sm" data-act="dvar-copy">${icon('download')} העתקה כטקסט</button><span class="small faint" id="dvarSaved"></span></div>
           </form>
         </div>`;
@@ -488,6 +490,8 @@
         t = setTimeout(() => {
           KZ.save();
           KZ.$('#dvarSaved', root).textContent = 'נשמר ✓';
+          KZ.$$('[data-saved]', root).forEach((el) => { el.textContent = el.dataset.saved === e.target.name ? 'נשמר ✓' : ''; });
+          if (['verse', 'question', 'idea1', 'idea2', 'me'].every((k) => (S.dvar[k] || '').trim().length > 5) && KZ.completeQuest) KZ.completeQuest('kn-dvar');
           const filled = KZ.dvar.fields.filter((x) => x.k !== 'thanks' && (S.dvar[x.k] || '').trim().length > 5).length;
           if (filled >= 3) KZ.award('dvar:started', 10, 'התחלת דבר תורה');
           KZ.checkBadges();

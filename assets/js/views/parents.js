@@ -12,13 +12,12 @@
     const rows = KZ.program.activities.filter((a) => a.track === track);
     if (!rows.length) return '';
     return `<section class="section"><div class="section-head"><h2>${title}</h2></div>
-      <div class="table-wrap"><table>
-        <thead><tr><th>פעילות</th><th>אחראי/ת</th><th>מועד / הערות</th><th>סטטוס</th></tr></thead>
+      <div class="table-wrap table-wrap--cards"><table>
+        <thead><tr><th>פעילות</th><th>מועד / הערות</th><th>סטטוס</th></tr></thead>
         <tbody>${rows.map((a) => `<tr>
           <td><strong>${a.emoji} ${esc(a.parentTitle || a.title)}</strong></td>
-          <td>${esc(a.owner || '—')}</td>
-          <td>${esc([a.date ? KZ.fmtDate(a.date) : a.when, a.dateNote].filter(Boolean).join(' · '))}</td>
-          <td>${tag(a.status, a.statusText)}</td></tr>`).join('')}</tbody>
+          <td data-label="מתי">${esc([a.date ? KZ.fmtDate(a.date) : a.when, a.dateNote].filter(Boolean).join(' · '))}</td>
+          <td data-label="סטטוס">${tag(a.status, a.statusText)}</td></tr>`).join('')}</tbody>
       </table></div></section>`;
   }
 
@@ -30,7 +29,7 @@
       return `
         <header class="page-head"><span class="overline">על פי פגישת ההורים · ${esc(P.meeting)}</span>
           <h1>אזור ההורים</h1>
-          <p>תמונת מצב של שנת הבר/בת מצווה ב${esc(P.community)}: מה סוכם, מי אחראי/ת על מה, ואיפה עוד צריך ידיים. ${esc(P.schedulingNote)}</p></header>
+          <p>תמונת מצב של שנת הבר.בת מצווה ב${esc(P.community)}: מה סוכם, מי אחראי.ת על מה, ואיפה עוד צריך ידיים. ${esc(P.schedulingNote)}</p></header>
 
         <section class="section card parents-now">
           <h2 style="margin-top:0">מה ההורים עושים עכשיו?</h2>
@@ -42,7 +41,7 @@
           </ol>
         </section>
 
-        ${needs.length ? `<section class="need-owner"><h3 style="margin-top:0">🙋 מחפשים הורה אחראי/ת</h3>
+        ${needs.length ? `<section class="need-owner"><h3 style="margin-top:0">🙋 מחפשים הורה אחראי.ת</h3>
           <ul class="practice">${needs.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>
           <p class="small" style="margin:8px 0 0">רוצים לקחת? כתבו בקבוצת ההורים.</p></section>` : ''}
 
@@ -55,9 +54,9 @@
           <p class="card card--flat">מפגשים ייעודיים לבנים יתקיימו בשנה הבאה (כיתה ז׳). התוכן טרם נבנה.</p></section>
 
         <section class="section"><div class="section-head"><h2>משימות ארגוניות</h2></div>
-          <div class="table-wrap"><table>
-            <thead><tr><th>משימה</th><th>אחראי/ת</th><th>הערות</th><th>סטטוס</th></tr></thead>
-            <tbody>${P.orgTasks.map((t) => `<tr><td><strong>${esc(t.task)}</strong></td><td>${esc(t.owner || '—')}</td><td>${esc(t.note)}</td><td>${tag(t.status, t.statusText)}</td></tr>`).join('')}</tbody>
+          <div class="table-wrap table-wrap--cards"><table>
+            <thead><tr><th>משימה</th><th>הערות</th><th>סטטוס</th></tr></thead>
+            <tbody>${P.orgTasks.map((t) => `<tr><td><strong>${esc(t.task)}</strong></td><td data-label="הערות">${esc([t.owner === 'כל משפחה' ? 'כל משפחה' : '', t.note].filter(Boolean).join(' · '))}</td><td data-label="סטטוס">${tag(t.status, t.statusText)}</td></tr>`).join('')}</tbody>
           </table></div></section>
 
         <section class="section">
@@ -68,7 +67,7 @@
               <li><b>אתגרים</b> בארבעה צירים: זהות · חברה · קהילה · ידע ומסורת.</li>
               <li><b>רימון של 613 גרעינים</b> – כל פעולה ממלאת אותו, עם שלבים ותגים.</li>
               <li><b>ארון הספרים</b> – טעמים, סידור, עלייה לתורה, מחשבון פרשה וקורא עם טעמים.</li>
-              <li>הכול נשמר <b>רק במכשיר של הילד/ה</b>; אין שרת ואין איסוף מידע.</li>
+              <li>הכול נשמר <b>רק במכשיר של הילד.ה</b>; אין שרת ואין איסוף מידע.</li>
             </ul>
             <button class="btn btn--sm btn--ghost no-print" onclick="window.print()">הדפסת העמוד</button>
           </div>
