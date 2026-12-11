@@ -22,6 +22,14 @@
     return list.sort((a, b) => (monthOf(a) < monthOf(b) ? -1 : monthOf(a) > monthOf(b) ? 1 : a._i - b._i));
   };
 
+  // תחנה בלי תאריך שהחודש המשוער שלה כבר עבר (ולא משהו שנמשך לאורך השנה)
+  KZ.isStaleStation = (a) => !a.date && !a.opensOn && !a.openNow && (a.repeat || 1) <= 1 && !!a.approx && KZ.todayISO().slice(0, 7) > a.approx;
+  // "התחנה הבאה": קודם תחנה שיש לה תאריך או שעוד לא הגיע זמנה; תחנה שהחודש שלה עבר בלי תאריך – רק אם אין אחרת
+  KZ.nextStation = (list) => {
+    const open = list.filter((a) => !a.me && !a.future && !(S.checkins[a.id] || []).length);
+    return open.find((a) => !KZ.isStaleStation(a)) || open[0] || null;
+  };
+
   const checkins = (id) => S.checkins[id] || [];
   const isDone = (a) => checkins(a.id).length > 0;
 
@@ -60,11 +68,11 @@
     title: 'המסע',
     render() {
       const list = KZ.journeyList();
-      let nextMarked = false;
+      const next = KZ.nextStation(list);
       const stations = list.map((a) => {
         let st = '';
         if (isDone(a)) st = 'station--done';
-        else if (!a.me && !a.future && !nextMarked) { st = 'station--next'; nextMarked = true; }
+        else if (next && a.id === next.id) st = 'station--next';
         return stationHTML(a, st);
       }).join('');
       const done = list.filter(isDone).length;

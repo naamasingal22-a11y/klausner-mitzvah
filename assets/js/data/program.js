@@ -38,6 +38,17 @@ KZ.program = {
       seeds: 30, link: { href: '#/library/siddur', label: 'להציץ במאגר הסידור' },
     },
     {
+      // מפגש שנוסף לתכנית (לא במקום מפגש הפתיחה על תפילה)
+      id: 'social-opening', approx: '2026-12', emoji: '🎉', track: 'joint', pillars: ['social'],
+      title: 'מפגש חברתי – פתיחה',
+      parentTitle: 'מפגש חברתי – פתיחה (מפגש שנוסף)',
+      when: 'יום חמישי, 17.12.2026', date: '2026-12-17', dateNote: '',
+      owner: '', status: 'progress', statusText: 'נקבע תאריך',
+      kid: 'כל הקבוצה נפגשת כדי להכיר, לצחוק ולפתוח את השנה ביחד.',
+      reflect: 'מישהו.י מהקבוצה שהכרתי קצת יותר טוב במפגש:',
+      seeds: 30,
+    },
+    {
       id: 'herzl', approx: '2026-12', emoji: '🕊️', track: 'joint', pillars: ['identity', 'community'],
       title: 'סיור בהר הרצל',
       parentTitle: 'סיור בהר הרצל',
@@ -152,7 +163,7 @@ KZ.program = {
   orgTasks: [
     { task: 'בירור תקציב מול הוועד (סדר גודל 1,000–2,000 ₪) או תכנון לשנה הבאה', owner: '', note: 'ברירת מחדל: ההורים מתארגנים לבד', status: 'open', statusText: 'פתוח' },
     { task: 'מאגר פרקטי לאירוע (אולמות, ספקים, קידוש, שמלות) וספריית תכניות אישיות', owner: '', note: 'נפתח בקבוצה. כל משפחה מוזמנת להוסיף', status: 'progress', statusText: 'בתהליך' },
-    { task: 'שליחת סיכום הפגישה וההקלטה להורים שלא נכחו', owner: '', note: 'עם הזמנה להוסיף רעיונות ולהצטרף כאחראים', status: 'need', statusText: 'דרוש אחראי' },
+    { task: 'שליחת סיכום הפגישה וההקלטה להורים שלא נכחו', owner: '', note: 'עם הזמנה להוסיף רעיונות ולהצטרף כאחראים', status: 'done', statusText: 'נשלח' },
     { task: 'לוח זמנים מרוכז של כל הפעילויות, מוצלב עם לוח הבר.בת מצוות', owner: '', note: 'הוצע שאחד ההורים ירכז', status: 'need', statusText: 'דרוש אחראי' },
     { task: 'תיאום תאריך הבר.בת מצווה מול הגבאים', owner: 'כל משפחה', note: 'מוקדם ככל האפשר', status: 'ongoing', statusText: 'מתמשך' },
     { task: 'מפגש המשך לפיתוח תוכן ייחודי לבנות ולבנים ולשיבוץ לוח זמנים', owner: '', note: 'מועד לקביעה', status: 'open', statusText: 'פתוח' },

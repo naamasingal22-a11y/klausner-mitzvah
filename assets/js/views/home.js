@@ -62,14 +62,13 @@
   // אלא אומרים את האמת: עוד לא נקבע. (תחנות שחוזרות לאורך השנה – נשארות עם הנוסח שלהן)
   function whenText(a) {
     if (a.date) return KZ.fmtDate(a.date);
-    const ongoing = a.opensOn || a.openNow || (a.repeat || 1) > 1;
-    if (!ongoing && a.approx && KZ.todayISO().slice(0, 7) > a.approx) return 'התאריך עוד לא נקבע – נעדכן כאן.';
+    if (KZ.isStaleStation && KZ.isStaleStation(a)) return 'התאריך עוד לא נקבע – נעדכן כאן.';
     return a.when;
   }
 
   function nextStationCard() {
     const list = KZ.journeyList ? KZ.journeyList() : [];
-    const next = list.find((a) => !a.me && !a.future && !(S.checkins[a.id] || []).length);
+    const next = KZ.nextStation ? KZ.nextStation(list) : null;
     if (!next) return `<div class="card"><span class="overline">התחנה הבאה</span><h3>עברת את כל התחנות! 🎉</h3></div>`;
     return `<button class="card card--link station__card" data-act="open-station" data-id="${next.id}">
       <span class="overline">התחנה הבאה במסע</span>
