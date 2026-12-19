@@ -15,12 +15,12 @@
       <span class="sticker">⭐ הפרשה שלי</span>
       <span class="overline">ה${esc(bm.kind)} שלך</span>
       <div class="big">${esc(bm.parashaHe || bm.holidayHe || '...')}</div>
-      <p style="margin:6px 0 14px">שבת, ${esc(KZ.fmtDate(sh))} · ${esc(bm.shabbatHeb)}</p>
+      <p style="margin:6px 0 14px">${esc(KZ.dayDate(sh))} · ${esc(bm.shabbatHeb)}</p>
       <div class="detail-meta">
         <div><b>נולדת</b><span>${esc(bm.birthHeb)}</span></div>
-        <div><b>היום העברי</b><span>${esc(bm.dateHeb)} · ${esc(KZ.fmtDate(KZ.parseISO(bm.date), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))}</span></div>
+        <div><b>היום העברי</b><span>${esc(bm.dateHeb)} · ${esc(KZ.dayDate(bm.date))}</span></div>
         ${bm.custom ? `<div><b>השבת</b><span>נקבעה עם ההורים ✏️</span></div>` : ''}
-        ${bm.prevParashaHe ? `<div><b>שבת לפני</b><span>${esc(bm.prevParashaHe)} (${esc(KZ.fmtDate(KZ.parseISO(bm.prevShabbat), { day: 'numeric', month: 'long' }))})</span></div>` : ''}
+        ${bm.prevParashaHe ? `<div><b>שבת לפני</b><span>${esc(bm.prevParashaHe)} (${esc(KZ.recordDate(bm.prevShabbat))})</span></div>` : ''}
         ${bm.haftarah ? `<div><b>הפטרה</b><span>${esc(KZ.heRef(bm.haftarah))}</span></div>` : ''}
       </div>
       <div class="verify-row">
@@ -46,7 +46,7 @@
     return `<div class="notice-big">
       <div class="notice-big__icon">✋</div>
       <h2>רגע! קודם בודקים עם ההורים</h2>
-      ${found ? `<div class="notice-big__found kbox">יצא לנו: <b>${esc(found)}</b><br><span>שבת, ${esc(KZ.fmtDate(bm.shabbat))}</span></div>` : ''}
+      ${found ? `<div class="notice-big__found kbox">יצא לנו: <b>${esc(found)}</b><br><span>${esc(KZ.fullDate(bm.shabbat))}</span></div>` : ''}
       <div class="notice-big__check">
         <div>תאריך הלידה העברי: <b>${esc(bm.birthHeb || '')}</b></div>
         <div>נולדת אחרי השקיעה? <b>${(bm.afterSunset ?? S.profile.afterSunset) ? 'כן' : 'לא'}</b></div>
@@ -230,13 +230,13 @@
         if (params[0] === 'date' && params[1]) {
           const r = await KZ.parashaFor(KZ.parseISO(params[1]));
           if (!r.parasha) throw new Error('holiday');
-          title = r.parasha.hebrew; leyning = r.parasha.leyning; sub = `שבת ${KZ.fmtDate(r.date)} · ${KZ.hebStr(KZ.parseISO(r.date))}`;
+          title = r.parasha.hebrew; leyning = r.parasha.leyning; sub = KZ.fullDate(r.date);
         } else if (params[0] !== 'week' && S.bm && S.bm.leyning) {
-          title = S.bm.parashaHe; leyning = S.bm.leyning; mine = true; sub = `ה${S.bm.kind} שלך · שבת ${KZ.fmtDate(S.bm.shabbat)}`;
+          title = S.bm.parashaHe; leyning = S.bm.leyning; mine = true; sub = `ה${S.bm.kind} שלך · ${KZ.fullDate(S.bm.shabbat)}`;
         } else {
           const r = await KZ.thisWeek();
           if (!r.parasha) throw new Error('holiday');
-          title = r.parasha.hebrew; leyning = r.parasha.leyning; sub = `פרשת השבוע · שבת ${KZ.fmtDate(r.date)}`;
+          title = r.parasha.hebrew; leyning = r.parasha.leyning; sub = `פרשת השבוע · ${KZ.fullDate(r.date)}`;
         }
       } catch (e) {
         head.innerHTML = `<h1>קורא הפרשה</h1><p class="muted">${e.message === 'holiday' ? 'בשבת הזו יש קריאה מיוחדת של חג. נסו תאריך אחר.' : 'לא הצלחנו לטעון את הפרשה – בדקו את החיבור לאינטרנט.'}</p>`;

@@ -1123,3 +1123,21 @@ p a:not(.btn), li a:not(.btn), .note a:not(.btn) { padding-block: 13px; }
 /* קישור שפותח בחירת קובץ (מסך ראשון באפליקציה) */
 .file-link { position: relative; cursor: pointer; }
 .file-link:focus-within { outline: 3px solid var(--sky-deep); outline-offset: 2px; border-radius: 6px; }
+
+/* מועד של תחנה: השעות יחד בשורה משלהן, וההערה מתחת */
+.when__time, .when__note { display: block; }
+.when__time bdi { white-space: nowrap; }
+.when__note { color: var(--ink-2); font-weight: 400; }
+.countdown__num--word { font-size: 2rem; }
+
+/* מפגש שהיה השבוע ועוד לא סומן: שורה בדף הבית (כולה כפתור) ועל המפה */
+.note--ask { display: block; width: 100%; margin-top: 12px; font: inherit; font-size: var(--fs-sm); text-align: start; cursor: pointer; min-height: 48px; }
+.note--ask .link-btn { padding: 0; margin: 0; }
+.station__ask { font-size: var(--fs-xs); font-weight: 700; color: var(--sky-deep); }
+
+/* "הטיוטה נשמרה" – מתחת לטופס שכותבים בו */
+.draft-note { margin: 0 0 8px; font-size: var(--fs-xs); font-weight: 700; color: var(--teal-deep); }
+.draft-note:empty { display: none; }
+.capsule .draft-note { color: #fff; }
+/* הקפסולה כחולה והכתב בה לבן, אבל התיבות שכותבים בהן בהירות – הכתב בהן כהה */
+.capsule .input, .capsule .textarea { color: var(--ink); }

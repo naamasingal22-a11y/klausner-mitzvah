@@ -27,6 +27,7 @@
   KZ.views.library = {
     tab: 'library',
     title: (p) => (SECTIONS.find((s) => s.id === p[0]) || { title: 'ארון הספרים' }).title,
+    has: ([id]) => !id || Object.keys(KZ.libSections).includes(id),
     render(params) {
       const sec = KZ.libSections[params[0]];
       if (sec) return sec.render(params.slice(1));

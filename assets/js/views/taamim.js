@@ -131,7 +131,7 @@
         <div class="folds">
         ${KZ.fold('taamim', 'roles', 'לכל טעם יש שלושה תפקידים:', `<div class="grid-3">
           <div class="card card--flat"><div style="font-size:28px">🎵</div><strong>מנגינה</strong><p class="muted small" style="margin:0">לכל טעם יש לחן קצר משלו. ביחד הם יוצרים את "השיר" של הפסוק.</p></div>
-          <div class="card card--flat"><div style="font-size:28px">🎯</div><strong>הטעמה</strong><p class="muted small" style="margin:0">הטעם יושב (ברוב המקרים) על ההברה שמדגישים: מֶלֶךְ או מְלָךְ?</p></div>
+          <div class="card card--flat"><div style="font-size:28px">🎯</div><strong>הטעמה</strong><p class="muted small" style="margin:0">הטעם יושב (ברוב המקרים) על ההברה שמדגישים: בָּנוּ (הם בנו) או בָּנוּ (בתוכנו)?</p></div>
           <div class="card card--flat"><div style="font-size:28px">⏸️</div><strong>פיסוק</strong><p class="muted small" style="margin:0">יש טעמים שעוצרים (מפסיקים) ויש שמחברים (משרתים) – כמו נקודה ופסיק.</p></div>
         </div>`, { def: 'roles' })}
 
@@ -163,7 +163,7 @@
             </button>`).join('')}
           </div>`, { def: 'roles' })}
 
-        ${KZ.fold('taamim', 'magnifier', '🔍 זכוכית מגדלת', `<p class="muted">${KZ.g('בחר', 'בחרי', 'בחרו')} קטע, ${KZ.g('לחץ', 'לחצי', 'לחצו')} על מילה – ותגלו איזה טעם יש עליה. אפשר גם להחליף לתצוגת "ספר תורה" ולנסות לקרוא בלי עזרה.</p>
+        ${KZ.fold('taamim', 'magnifier', '🔍 זכוכית מגדלת', `<p class="muted">${KZ.g('בחר', 'בחרי', 'בחרו')} קטע, ${KZ.g('לחץ', 'לחצי', 'לחצו')} על מילה – ${KZ.g('ותגלה', 'ותגלי', 'ותגלו')} איזה טעם יש עליה. אפשר גם להחליף לתצוגת "ספר תורה" ולנסות לקרוא בלי עזרה.</p>
           <div class="seg" style="margin-bottom:12px">${KZ.sampleVerses.map((s) => `<button type="button" aria-pressed="${s.id === sampleId}" data-act="taam-sample" data-id="${s.id}">${esc(s.title.split(' · ')[1] || s.title)}</button>`).join('')}<button type="button" aria-pressed="${sampleId === 'mine'}" data-act="taam-sample" data-id="mine">פסוק משלי</button></div>
           <div class="card">
             ${sampleId === 'mine' ? `<label class="field"><span>הדביקו פסוק עם טעמים (למשל מספריא)</span><textarea class="textarea text" id="mineText" style="font-size:1.3rem" placeholder="בְּרֵאשִׁ֖ית בָּרָ֣א אֱלֹהִ֑ים...">${esc(S.mineVerse || '')}</textarea></label>` : `<div class="small faint" style="margin-bottom:8px">${esc((KZ.sampleVerses.find((s) => s.id === sampleId) || {}).title || '')}</div>`}

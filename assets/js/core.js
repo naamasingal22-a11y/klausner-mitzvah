@@ -19,7 +19,6 @@ window.KZ = window.KZ || {};
   const daysBetween = (a, b) => Math.round((parseISO(isoOf(b)) - parseISO(isoOf(a))) / 86400000);
   const shuffle = (arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const sample = (arr, n) => shuffle(arr).slice(0, n);
-  const fmtDate = (d, opts = { day: 'numeric', month: 'long', year: 'numeric' }) => (d ? new Intl.DateTimeFormat('he-IL', opts).format(typeof d === 'string' ? parseISO(d) : d) : '');
   const isoWeek = (d = new Date()) => {
     const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
     const day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - day);
@@ -87,6 +86,7 @@ window.KZ = window.KZ || {};
     capsule: { text: '', sealedAt: null, openOn: '' },
     dvar: {},
     visited: {},
+    drafts: {},       // מפתח -> {שדה: טקסט} – מה שהתחילו לכתוב ועוד לא שלחו (מכתב, יומן, צ׳ק־אין, היכרות)
     bm: null,         // תוצאת חישוב הבר.בת מצווה
     settings: { fs: 1 },
   });
@@ -107,6 +107,31 @@ window.KZ = window.KZ || {};
   function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } }
   function resetAll() { Object.keys(S).forEach((k) => delete S[k]); Object.assign(S, DEFAULT()); save(); if (window.caches) caches.delete('kz-mitzvah:data').catch(() => {}); }
   function importState(obj) { if (!obj || typeof obj !== 'object' || !obj.awards) throw new Error('bad'); Object.keys(S).forEach((k) => delete S[k]); Object.assign(S, deepMerge(DEFAULT(), obj)); save(); }
+
+  // האם יש במכשיר הזה משהו שחבל לאבד (לפני שטוענים עליו גיבוי)
+  const hasProgress = () => S.onboarded || Object.keys(S.awards).length > 0 || S.journal.length > 0 || S.album.length > 0
+    || Object.keys(S.qsteps).length > 0 || Object.keys(S.drafts).some((k) => k !== 'profile');
+
+  /* ---------- טיוטות ---------- */
+  // מה שכותבים בטופס נשמר תוך כדי כתיבה, ומחכה כשחוזרים – גם אם סגרו את החלון, עברו עמוד או סגרו את האתר.
+  // אחרי השליחה קוראים ל־clearDraft. extra – עוד ערכים לשמור עם הטיוטה (למשל השאלה שעליה עונים)
+  function bindDraft(form, key, extra) {
+    const fields = Array.from(form.elements).filter((el) => el.name);
+    const old = S.drafts[key];
+    if (old) fields.forEach((el) => { if (typeof old[el.name] === 'string') el.value = old[el.name]; });
+    const btn = $('[type=submit]', form);
+    const status = document.createElement('p');
+    status.className = 'draft-note'; status.setAttribute('aria-live', 'polite');
+    (btn.closest('.btn-row') || btn).insertAdjacentElement('beforebegin', status);
+    form.addEventListener('input', () => {
+      const vals = {}; fields.forEach((el) => { vals[el.name] = el.value; });
+      const written = fields.some((el) => el.type !== 'date' && el.value.trim());
+      if (written) S.drafts[key] = { ...extra, ...vals }; else delete S.drafts[key];
+      save();
+      status.textContent = written ? 'הטיוטה נשמרה במכשיר הזה ✓' : '';
+    });
+  }
+  function clearDraft(key) { if (S.drafts[key]) { delete S.drafts[key]; save(); } }
 
   /* ---------- פנייה מגדרית ---------- */
   // g('זכר','נקבה','ניטרלי') – אם לא נבחר, מחזיר את הניטרלי (או צורה עם נקודה: "יודע.ת")
@@ -336,9 +361,12 @@ window.KZ = window.KZ || {};
   }
   function route() {
     const hash = location.hash.replace(/^#\/?/, '');
-    const parts = hash.split('/').filter(Boolean).map(decodeURIComponent);
+    let parts = hash.split('/').filter(Boolean), broken = false;
+    try { parts = parts.map(decodeURIComponent); } catch (e) { broken = true; } // קישור שנחתך באמצע אות
     const name = parts[0] || 'home';
-    const view = views[name] || views.home;
+    // כתובת שלא קיימת: אומרים את זה, ולא מציגים את דף הבית כאילו הכול בסדר
+    const known = !broken && Object.prototype.hasOwnProperty.call(views, name) && (!views[name].has || views[name].has(parts.slice(1)));
+    const view = known ? views[name] : views.missing;
     if (current && current.unmount) try { current.unmount(); } catch (e) { /* */ }
     current = view;
     closeModal(true);
@@ -443,8 +471,8 @@ window.KZ = window.KZ || {};
   function trackTag(t) { return t === 'girls' ? '<span class="tag tag--girls">לבנות</span>' : t === 'boys' ? '<span class="tag tag--boys">לבנים</span>' : '<span class="tag tag--joint">משותף</span>'; }
 
   Object.assign(KZ, {
-    CHEV, esc, $, $$, uid, isoOf, todayISO, parseISO, daysBetween, shuffle, sample, fmtDate, isoWeek, icon,
-    S, save, resetAll, importState, g, firstName,
+    CHEV, esc, $, $$, uid, isoOf, todayISO, parseISO, daysBetween, shuffle, sample, isoWeek, icon,
+    S, save, resetAll, importState, hasProgress, bindDraft, clearDraft, g, firstName,
     seeds, levelFor, award, checkBadges, afterGain, queueCelebration, addJournal, markVisited,
     modal, closeModal, toast, confetti, rimonSVG,
     views, actions, renderNav, updateChrome, route, go, refresh, pillarTag, trackTag,

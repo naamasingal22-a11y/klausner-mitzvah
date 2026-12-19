@@ -80,6 +80,7 @@
 
   KZ.views.quests = {
     title: 'אתגרים',
+    has: ([pillar]) => !pillar || Object.keys(KZ.pillars).includes(pillar),
     render([pillar]) {
       const weekly = KZ.weeklyQuest();
       const P = KZ.pillars[pillar];
@@ -114,7 +115,7 @@
       <h2 style="margin-top:10px">${esc(q.title)}</h2>
       ${q.steps ? '' : `<p>${esc(q.desc)}</p>
       ${q.link ? KZ.aids([`<a href="${q.link.href}">${icon('book')} ${esc(q.link.label)}</a>`]) : ''}`}
-      ${prev ? `<div class="note" style="margin-bottom:12px">✓ ${max > 1 ? `ביצעת ${n} מתוך ${max} פעמים` : 'ביצעת את האתגר'} · ${KZ.fmtDate(new Date(prev.at))}${prev.note && !shownInSteps ? `<br><span style="white-space:pre-line">"${esc(prev.note)}"</span>` : ''}</div>` : ''}
+      ${prev ? `<div class="note" style="margin-bottom:12px">✓ ${max > 1 ? `ביצעת ${n} מתוך ${max} פעמים` : 'ביצעת את האתגר'} · ${KZ.recordDate(new Date(prev.at))}${prev.note && !shownInSteps ? `<br><span style="white-space:pre-line">"${esc(prev.note)}"</span>` : ''}</div>` : ''}
       ${q.auto ? `<p class="note">${esc(q.autoNote || 'האתגר הזה יסומן אוטומטית כשתחתמו את המכתב בקפסולת הזמן.')}</p>` : ''}
       ${q.steps && !canDo ? stepsHTML(q, (prev && prev.steps) || {}, false) : ''}
       ${canDo ? `<form id="questForm">

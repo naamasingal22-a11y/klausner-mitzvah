@@ -9,7 +9,9 @@
   // חלון הרשמה / עריכת פרופיל (3 שלבים בהרשמה, שלב אחד בעריכה)
   // from – באיזה שלב להתחיל את ההרשמה (מהכרטיס בדף הבית מדלגים על מסך הפתיחה)
   KZ.openProfile = function (onboarding, from = 0) {
-    const draft = { ...S.profile };
+    // מה שמילאו בהיכרות נשמר תוך כדי, ומחכה אם סגרו את החלון באמצע. בעריכה – רק כפתור השמירה משנה
+    const draft = { ...S.profile, ...(onboarding ? S.drafts.profile : null) };
+    const keep = (m) => { if (!onboarding) return; collect(m); S.drafts.profile = { ...draft }; KZ.save(); };
     let step = onboarding ? from : 1;
 
     const stepWelcome = () => `
@@ -65,6 +67,7 @@
       const birthChanged = draft.birth !== S.profile.birth || draft.afterSunset !== S.profile.afterSunset || draft.gender !== S.profile.gender;
       Object.assign(S.profile, draft);
       S.onboarded = true;
+      delete S.drafts.profile;
       if (birthChanged && !draft.birth) S.bm = null;
       KZ.save();
       KZ.closeModal();
@@ -75,10 +78,11 @@
       KZ.refresh();
     }
     function bind(m) {
-      KZ.$$('[data-g]', m).forEach((b) => b.addEventListener('click', () => { draft.gender = b.dataset.g; KZ.$$('[data-g]', m).forEach((x) => x.setAttribute('aria-pressed', x === b)); }));
-      KZ.$$('[data-av]', m).forEach((b) => b.addEventListener('click', () => { draft.avatar = b.dataset.av; KZ.$$('[data-av]', m).forEach((x) => x.setAttribute('aria-pressed', x === b)); }));
+      m.addEventListener('input', () => keep(m));
+      KZ.$$('[data-g]', m).forEach((b) => b.addEventListener('click', () => { draft.gender = b.dataset.g; keep(m); KZ.$$('[data-g]', m).forEach((x) => x.setAttribute('aria-pressed', x === b)); }));
+      KZ.$$('[data-av]', m).forEach((b) => b.addEventListener('click', () => { draft.avatar = b.dataset.av; keep(m); KZ.$$('[data-av]', m).forEach((x) => x.setAttribute('aria-pressed', x === b)); }));
       const restore = KZ.$('[data-restore]', m);
-      if (restore) restore.addEventListener('change', () => KZ.loadBackup(restore.files[0]));
+      if (restore) restore.addEventListener('change', () => KZ.loadBackup(restore.files[0], () => KZ.openProfile(true)));
       const next = KZ.$('[data-next]', m);
       next.addEventListener('click', () => {
         collect(m);
@@ -147,7 +151,17 @@
     return true;
   }
 
+  // כתובת שלא קיימת בתוך האתר. (כתובת שגויה מחוץ ל־# מגיעה ל־404.html)
+  KZ.views.missing = {
+    title: 'העמוד לא נמצא',
+    render: () => `<header class="page-head"><h1>העמוד הזה לא נמצא</h1><p>אולי הקישור נחתך בדרך.</p></header>
+      <a class="btn" href="#/">לדף הבית ←</a>`,
+  };
+
   function boot() {
+    // "דילוג לתוכן" עובר לתוכן של העמוד הפתוח. בלי זה ה־# שלו נקרא ככתובת של עמוד
+    KZ.$('.skip-link').addEventListener('click', (e) => { e.preventDefault(); KZ.$('#main').focus(); });
+    KZ.$$('[data-date]').forEach((el) => { el.textContent = KZ.recordDate(el.dataset.date); });
     KZ.renderNav();
     KZ.updateChrome();
     const migrated = migrateFromOldSite();

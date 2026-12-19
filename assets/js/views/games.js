@@ -327,6 +327,7 @@
 
   KZ.views.games = {
     title: (p) => (GAMES.find((g) => g.id === p[0]) || { name: 'משחקים' }).name,
+    has: ([id]) => !id || GAMES.some((g) => g.id === id),
     render([id]) {
       const game = GAMES.find((g) => g.id === id);
       if (game) {

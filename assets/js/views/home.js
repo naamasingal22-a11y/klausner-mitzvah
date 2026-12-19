@@ -8,7 +8,7 @@
   function greeting() {
     const name = KZ.firstName();
     const h = new Date().getHours();
-    const part = h < 5 ? 'לילה טוב' : h < 12 ? 'בוקר טוב' : h < 17 ? 'צהריים טובים' : h < 21 ? 'ערב טוב' : 'לילה טוב';
+    const part = h < 5 ? 'לילה טוב' : h < 12 ? 'בוקר טוב' : h < 17 ? 'צהריים טובים' : h < 23 ? 'ערב טוב' : 'לילה טוב';
     return name ? `${part}, ${esc(name)}!` : KZ.g('ברוך הבא למסע!', 'ברוכה הבאה למסע!', 'ברוכים הבאים למסע!');
   }
 
@@ -22,10 +22,12 @@
         <span class="btn btn--sm btn--soft">${icon('calendar')} לחישוב</span></a>`;
     }
     const days = KZ.daysBetween(new Date(), KZ.parseISO(bm.shabbat || bm.date));
-    const label = days > 0 ? `ימים ל${bm.kind}` : days === 0 ? 'היום! מזל טוב!' : `ימים מאז ה${bm.kind} 💛`;
+    const n = Math.abs(days);
+    const num = days === 0 ? '🎉' : days === 1 ? 'מחר!' : days === -1 ? 'אתמול' : n;
+    const label = days === 0 ? 'היום! מזל טוב!' : days === 1 ? `ה${bm.kind} שלי` : days === -1 ? `ה${bm.kind} שלי 💛` : days > 0 ? `ימים ל${bm.kind}` : `ימים מאז ה${bm.kind} 💛`;
     return `<a class="card card--link" href="#/library/parasha">
       <span class="overline">היום הגדול</span>
-      <div class="countdown"><span class="countdown__num">${Math.abs(days)}</span><div><strong>${label}</strong><div class="muted small">${esc(bm.parashaHe || '')}${bm.shabbatHeb ? ' · ' + esc(bm.shabbatHeb) : ''}</div></div></div>
+      <div class="countdown"><span class="countdown__num${n === 1 ? ' countdown__num--word' : ''}">${num}</span><div><strong>${label}</strong><div class="muted small">${esc(bm.parashaHe || '')}${bm.shabbatHeb ? ' · ' + esc(bm.shabbatHeb) : ''}</div></div></div>
       ${bm.verified ? '' : '<span class="sticker" style="--r:-3deg;font-size:1.05rem;margin-top:12px">⚠️ לבדוק עם ההורים</span>'}
     </a>`;
   }
@@ -65,23 +67,21 @@
     </div>`;
   }
 
-  // מתי התחנה. בלי תאריך, כשהחודש המשוער כבר עבר – לא מראים את הנוסח הישן ("סוף אוקטובר…"),
-  // אלא אומרים את האמת: עוד לא נקבע. (תחנות שחוזרות לאורך השנה – נשארות עם הנוסח שלהן)
-  function whenText(a) {
-    if (a.date) return KZ.stationWhen(a);
-    if (KZ.isStaleStation && KZ.isStaleStation(a)) return 'התאריך עוד לא נקבע – נעדכן כאן.';
-    return a.when;
+  // מפגש מהשבוע האחרון שעוד לא סומן: הכרטיס למטה כבר עבר לתחנה הבאה, ולכן מזכירים אותו כאן
+  function unmarkedLine() {
+    return KZ.unmarkedStations(KZ.journeyList()).map((a) => `<button type="button" class="note note--ask" data-act="open-station" data-id="${a.id}">${esc(a.askAfter || `היית ב"${a.title}"?`)} <span class="link-btn">אפשר עוד לסמן צ׳ק־אין.</span></button>`).join('');
   }
 
   function nextStationCard() {
-    const list = KZ.journeyList ? KZ.journeyList() : [];
-    const next = KZ.nextStation ? KZ.nextStation(list) : null;
-    if (!next) return `<div class="card"><span class="overline">התחנה הבאה</span><h3>עברת את כל התחנות! 🎉</h3></div>`;
+    const list = KZ.journeyList();
+    const next = KZ.nextStation(list);
+    const all = list.every((a) => a.me || a.future || (S.checkins[a.id] || []).length);
+    if (!next) return `<div class="card"><span class="overline">התחנה הבאה</span><h3>${all ? 'עברת את כל התחנות! 🎉' : 'כשייקבע תאריך למפגש, הוא יופיע כאן.'}</h3></div>`;
     return `<button class="card card--link station__card" data-act="open-station" data-id="${next.id}">
       <span class="overline">התחנה הבאה במסע</span>
       <div class="next-card"><div class="next-card__emoji">${next.emoji}</div>
       <div><h3 style="margin:0 0 4px">${esc(next.title)}</h3>
-      <div class="muted small">${icon('calendar')} ${esc(whenText(next))}</div></div></div>
+      <div class="muted small">${icon('calendar')} ${KZ.stationWhenHTML(next)}</div></div></div>
     </button>`;
   }
 
@@ -152,7 +152,7 @@
         </div>
       </section>
 
-      <section class="section">${nextStepCard()}</section>
+      <section class="section">${nextStepCard()}${unmarkedLine()}</section>
 
       <section class="section grid-3">
         ${countdownCard()}
@@ -197,7 +197,7 @@
         const title = p ? p.hebrew : (hol[0] || 'שבת חג');
         box.querySelector('.parasha-mini > div:last-child').innerHTML = `
           <h3 style="margin:0">${esc(title)}</h3>
-          <div class="muted small">שבת ${esc(KZ.fmtDate(r.date, { day: 'numeric', month: 'long' }))} · ${esc(KZ.hebStr(KZ.parseISO(r.date)))}</div>
+          <div class="muted small">${esc(KZ.fullDate(r.date))}</div>
           ${p && p.leyning ? `<div class="btn-row" style="margin-top:8px"><a class="btn btn--sm btn--ghost" href="#/library/reader/date/${r.date}">לקריאה עם טעמים</a></div>` : ''}`;
       }).catch(() => {
         if (!box.isConnected) return;

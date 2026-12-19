@@ -17,33 +17,66 @@
       .map((a, i) => ({ ...a, _i: i }));
     if (S.bm && S.bm.date) {
       const d = S.bm.shabbat || S.bm.date;
-      list.push({ id: 'me', me: true, emoji: '⭐', title: `${S.bm.kind} שלי!`, when: KZ.fmtDate(d), approx: d.slice(0, 7), _i: 99, track: 'joint', pillars: ['identity'] });
+      list.push({ id: 'me', me: true, emoji: '⭐', title: `${S.bm.kind} שלי!`, date: d, _i: 99, track: 'joint', pillars: ['identity'] });
     }
     return list.sort((a, b) => (monthOf(a) < monthOf(b) ? -1 : monthOf(a) > monthOf(b) ? 1 : a._i - b._i));
   };
 
-  // מתי: התאריך, והשעה אם נקבעה
-  KZ.stationWhen = (a) => (a.date ? [KZ.fmtDate(a.date), a.time].filter(Boolean).join(', ') : a.when);
-  // תחנה בלי תאריך שהחודש המשוער שלה כבר עבר (ולא משהו שנמשך לאורך השנה)
-  KZ.isStaleStation = (a) => !a.date && !a.opensOn && !a.openNow && (a.repeat || 1) <= 1 && !!a.approx && KZ.todayISO().slice(0, 7) > a.approx;
-  // "התחנה הבאה": קודם תחנה שיש לה תאריך או שעוד לא הגיע זמנה; תחנה שהחודש שלה עבר בלי תאריך – רק אם אין אחרת
-  KZ.nextStation = (list) => {
-    const open = list.filter((a) => !a.me && !a.future && !(S.checkins[a.id] || []).length);
-    return open.find((a) => !KZ.isStaleStation(a)) || open[0] || null;
-  };
-
   const checkins = (id) => S.checkins[id] || [];
+
+  /* ---------- מתי התחנה, והאם היא כבר הייתה ---------- */
+  // שעת ההתחלה (0) והסיום (1) מתוך time, למשל '19:00–20:00'
+  const clock = (a, i) => ((a.time || '').match(/\d{1,2}:\d{2}/g) || [])[i];
+  const at = (iso, hm) => { const d = KZ.parseISO(iso); const [h, m] = hm.split(':').map(Number); d.setHours(h, m, 0, 0); return d; };
+  const startsAt = (a) => at(a.date, clock(a, 0) || '0:00');
+  const endsAt = (a) => { const end = clock(a, 1) && at(a.date, clock(a, 1)); return end && end > startsAt(a) ? end : at(a.date, '23:59'); };
+  const isOver = (a) => !!a.date && new Date() > endsAt(a);
+  const daysTo = (iso) => KZ.daysBetween(new Date(), KZ.parseISO(iso));
+  // תחנה בלי תאריך שהחודש המשוער שלה כבר עבר (ולא משהו שנמשך לאורך השנה)
+  const isStale = (a) => !a.date && !a.opensOn && !a.openNow && !isOngoing(a) && !!a.approx && KZ.todayISO().slice(0, 7) > a.approx;
+  // משהו שחוזר לאורך השנה (שחרית עם שוקו, סטאז׳ גבאות)
+  const isOngoing = (a) => (a.repeat || 1) > 1;
+
+  // "התחנה הבאה" היא באמת הבאה: לא מפגש שכבר היה. מפגש עם תאריך קודם למפגש בלי תאריך מאותו חודש.
+  // משהו שחוזר לאורך השנה – רק כשאין מפגש חד־פעמי לפנינו, אחרת דף הבית נתקע עליו אצל מי שלא הגיע.ה.
+  // תחנה שהחודש שלה עבר בלי תאריך – רק אם אין אחרת
+  KZ.nextStation = (list) => {
+    const open = list.filter((a) => !a.me && !a.future && !checkins(a.id).length && !isOver(a));
+    const dated = open.filter((a) => a.date).sort((a, b) => (a.date < b.date ? -1 : 1))[0];
+    const undated = open.find((a) => !a.date && !isOngoing(a) && !isStale(a));
+    if (dated && (!undated || monthOf(dated) <= monthOf(undated))) return dated;
+    return undated || open.find((a) => isOngoing(a) && (a.opensOn || a.openNow)) || open[0] || null;
+  };
+  // מפגשים מהשבוע האחרון שעוד לא סומנו: "היית במפגש? אפשר עוד לסמן צ׳ק־אין."
+  KZ.unmarkedStations = (list) => list.filter((a) => !a.me && isOver(a) && !checkins(a.id).length && daysTo(a.date) >= -7);
+
+  // תאריך בתוך טקסט של התכנית: כותבים {2027-01-09}, ומוצגים היום, התאריך והתאריך העברי
+  const withDates = (s) => esc(s || '').replace(/\{(\d{4}-\d\d-\d\d)\}/g, (m, iso) => esc(KZ.fullDate(iso)));
+  // מתי: התאריך (עם "היום" או "מחר" כשזה קרוב), והשעות יחד בשורה משלהן
+  KZ.stationWhenHTML = (a) => {
+    if (a.date) {
+      const d = daysTo(a.date), soon = d === 0 ? 'היום, ' : d === 1 ? 'מחר, ' : '';
+      return `${soon}${esc(KZ.fullDate(a.date))}${a.time ? `<span class="when__time"><bdi dir="ltr">${esc(a.time)}</bdi></span>` : ''}`;
+    }
+    if (a.opensOn && a.whenOpen && KZ.todayISO() > a.opensOn) return withDates(a.whenOpen);
+    if (isStale(a)) return 'התאריך עוד לא נקבע – נעדכן כאן.';
+    return withDates(a.when);
+  };
+  // הערה ליד המועד. noDate מוצג רק כל עוד אין תאריך, ולכן אין מה למחוק כשקובעים אותו
+  KZ.stationNoteHTML = (a) => [a.dateNote, !a.date && !a.openNow && !isStale(a) && a.noDate].filter(Boolean).map(withDates).join(' ');
+
   const isDone = (a) => checkins(a.id).length > 0;
 
-  function stationHTML(a, state) {
+  function stationHTML(a, state, unmarked) {
     const cls = a.me ? 'station--me' : a.future ? 'station--future' : state;
     const count = checkins(a.id).length;
     return `<div class="station ${cls}">
       <button class="station__node" data-act="open-station" data-id="${a.id}" aria-label="${esc(a.title)}">${a.me ? '⭐' : a.emoji}</button>
       <button class="card station__card" data-act="open-station" data-id="${a.id}">
-        <div class="station__when">${icon('calendar')} ${esc(KZ.stationWhen(a))}${a.repeat && count ? ` · ${count} ${count === 1 ? 'פעם' : 'פעמים'}` : ''}</div>
+        <div class="station__when">${icon('calendar')}<span>${KZ.stationWhenHTML(a)}${a.repeat && count ? ` · ${count} ${count === 1 ? 'פעם' : 'פעמים'}` : ''}</span></div>
         ${checkins(a.id).length ? `<span class="stamp ${a.id === justStamped ? 'fresh' : ''}">✓ הייתי!</span>` : ''}
         <div class="station__title">${esc(a.title)}</div>
+        ${unmarked ? '<div class="station__ask">היית שם? אפשר עוד לסמן צ׳ק־אין.</div>' : ''}
         <div class="station__tags">${a.me ? '<span class="tag tag--seed">היום הגדול שלי</span>' : KZ.trackTag(a.track) + (a.pillars || []).map(KZ.pillarTag).join('')}</div>
       </button>
     </div>`;
@@ -71,11 +104,12 @@
     render() {
       const list = KZ.journeyList();
       const next = KZ.nextStation(list);
+      const unmarked = KZ.unmarkedStations(list);
       const stations = list.map((a) => {
         let st = '';
         if (isDone(a)) st = 'station--done';
         else if (next && a.id === next.id) st = 'station--next';
-        return stationHTML(a, st);
+        return stationHTML(a, st, unmarked.includes(a));
       }).join('');
       const done = list.filter(isDone).length;
       const real = list.filter((a) => !a.me && !a.future).length;
@@ -94,7 +128,7 @@
           ${S.bm ? '' : `<p class="small muted" style="margin:10px 0 0">⭐ רוצים לראות על המפה את היום שלכם? <a href="#/library/parasha">חשבו את תאריך ה${KZ.g('בר מצווה', 'בת מצווה', 'בר.בת מצווה')}</a>.</p>`}
         </div>
         <div class="journey"><svg class="journey__path" aria-hidden="true"></svg><div class="stations">${stations}</div></div>
-        <p class="note">📅 ${esc(KZ.program.schedulingNote)}</p>`;
+        <p class="note">📅 ${esc(KZ.program.mapNote)}</p>`;
     },
     mount(root) {
       const cb = KZ.$('#showAll', root);
@@ -111,15 +145,20 @@
   function checkinState(a) {
     const today = KZ.todayISO();
     if (a.future) return { ok: false, why: 'התחנה הזו תיפתח בשנה הבאה.' };
-    if (a.opensOn && today < a.opensOn) return { ok: false, why: `הצ׳ק־אין ייפתח ב־${KZ.fmtDate(a.opensOn)}.` };
-    if (a.date && today < a.date) return { ok: false, why: `הצ׳ק־אין ייפתח ביום המפגש (${KZ.fmtDate(a.date)}).` };
-    // מפגש שעוד מחכה לתאריך מעודכן (awaitingDate) – אי אפשר לסמן שהיינו בו
-    if (!a.date && a.awaitingDate) return { ok: false, why: 'הצ׳ק־אין ייפתח כשייקבע תאריך למפגש.' };
-    // אין תאריך: אי אפשר לסמן "הייתי שם" על מפגש שעוד לא היה. נפתח מהחודש המשוער של התחנה
-    // (או מיד, אם התחנה מסומנת openNow – למשל משהו שקורה לאורך כל השנה)
-    if (!a.date && !a.opensOn && !a.openNow && a.approx && today.slice(0, 7) < a.approx) return { ok: false, why: 'הצ׳ק־אין ייפתח כשייקבע תאריך למפגש.' };
     const max = a.repeat || 1;
-    if (checkins(a.id).length >= max) return { ok: false, done: true, why: max > 1 ? `סימנת את כל ${max} הפעמים. כל הכבוד!` : '' };
+    if (checkins(a.id).length >= max) return { ok: false, why: max > 1 ? `סימנת את כל ${max} הפעמים. כל הכבוד!` : '' };
+    if (a.opensOn && today < a.opensOn) return { ok: false, why: `הצ׳ק־אין ייפתח ב${KZ.fullDate(a.opensOn)}.` };
+    // יש תאריך: נפתח בשעת ההתחלה (בלי שעה – מתחילת היום)
+    if (a.date && new Date() < startsAt(a)) {
+      const d = daysTo(a.date);
+      const day = d === 0 ? 'היום' : d === 1 ? 'מחר' : `ב${KZ.fullDate(a.date)}`;
+      return { ok: false, why: `הצ׳ק־אין ייפתח ${[day, clock(a, 0) && `ב־${clock(a, 0)}`].filter(Boolean).join(d > 1 ? ', ' : ' ')}.` };
+    }
+    // אין תאריך: אי אפשר לסמן "הייתי שם" על מפגש שעוד לא היה. (openNow – פתוח גם בלי תאריך)
+    if (!a.date && !a.opensOn && !a.openNow) return { ok: false, why: a.closedNote || 'הצ׳ק־אין ייפתח כשייקבע תאריך למפגש.' };
+    // משהו שחוזר: פעם אחת ביום
+    const last = checkins(a.id)[checkins(a.id).length - 1];
+    if (last && KZ.isoOf(new Date(last.at)) === today) return { ok: false, why: 'כבר סימנת היום. אפשר לסמן שוב בפעם הבאה.' };
     return { ok: true };
   }
 
@@ -128,6 +167,7 @@
     const a = KZ.program.activities.find((x) => x.id === id); if (!a) return;
     const st = checkinState(a);
     const past = checkins(a.id);
+    const note = KZ.stationNoteHTML(a);
     const statusLine = a.status === 'need'
       ? `<div><b>מארגנים</b><span>מחפשים הורה שירים את זה – ${KZ.g('ספר', 'ספרי', 'ספרו')} להורים! 😉</span></div>`
       : a.status === 'ok' ? '<div><b>מארגנים</b><span>יש הורה שמארגן את זה ✓</span></div>' : '';
@@ -137,11 +177,11 @@
       <div class="chips" style="gap:6px">${KZ.trackTag(a.track)}${(a.pillars || []).map(KZ.pillarTag).join('')}${a.seeds ? `<span class="tag tag--seed">‎+${a.seeds} גרעינים</span>` : ''}</div>
       <p style="margin-top:12px">${esc(a.kid)}</p>
       <div class="detail-meta">
-        <div><b>מתי</b><span>${esc(KZ.stationWhen(a))}${a.dateNote ? ` · <span class="muted">${esc(a.dateNote)}</span>` : ''}</span></div>
+        <div><b>מתי</b><span>${KZ.stationWhenHTML(a)}${note ? `<span class="when__note">${note}</span>` : ''}</span></div>
         ${statusLine}
       </div>
       ${a.link ? KZ.aids([`<a href="${a.link.href}">${icon('book')} ${esc(a.link.label)}</a>`]) : ''}
-      ${past.length ? `<div class="stack" style="margin:14px 0">${past.map((c, i) => `<div class="journal-entry"><div class="when">✓ הייתי שם · ${KZ.fmtDate(new Date(c.at))}${past.length > 1 ? ` (#${i + 1})` : ''}</div>${c.note ? `<p>${esc(c.note)}</p>` : ''}</div>`).join('')}</div>` : ''}
+      ${past.length ? `<div class="stack" style="margin:14px 0">${past.map((c, i) => `<div class="journal-entry"><div class="when">✓ הייתי שם · ${KZ.recordDate(new Date(c.at))}${past.length > 1 ? ` (#${i + 1})` : ''}</div>${c.note ? `<p>${esc(c.note)}</p>` : ''}</div>`).join('')}</div>` : ''}
       ${a.future ? '' : st.ok ? `
         <form id="checkinForm" class="card card--flat" style="background:var(--card-2)">
           <h3 style="margin-top:0">${icon('check')} ${past.length ? 'עוד צ׳ק־אין' : 'הייתי שם!'}</h3>
@@ -160,6 +200,7 @@
       focus: 'heading',
       onMount(m) {
         const f = KZ.$('#checkinForm', m); if (!f) return;
+        KZ.bindDraft(f, 'checkin:' + a.id);
         f.addEventListener('submit', (e) => {
           e.preventDefault();
           const fd = new FormData(f);
@@ -169,6 +210,7 @@
           const n = S.checkins[a.id].length;
           if (note) KZ.addJournal(a.title, `${a.reflect}\n${note}`, 'station');
           if (fname) S.album.unshift({ id: KZ.uid(), at: Date.now(), name: fname, role: (fd.get('frole') || '').toString().trim(), learned: (fd.get('flearn') || '').toString().trim(), activity: a.title });
+          KZ.clearDraft('checkin:' + a.id);
           KZ.save();
           KZ.closeModal();
           justStamped = a.id; setTimeout(() => { justStamped = null; }, 1500);

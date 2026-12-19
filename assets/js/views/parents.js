@@ -8,6 +8,15 @@
   const STATUS = { ok: 'ok', done: 'ok', need: 'need', progress: 'progress', open: 'need', ongoing: 'progress' };
   const tag = (key, text) => `<span class="tag tag--${STATUS[key] || 'joint'}">${esc(text)}</span>`;
 
+  const noteOf = (a) => (a.parentNote ? esc(a.parentNote) : KZ.stationNoteHTML(a));
+
+  // "לרוב הפעילויות כבר יש הורים אחראים, ולשתיים עוד מחפשים." – המספר לפי הסטטוסים בתכנית
+  function ownersLine() {
+    const n = KZ.program.activities.filter((a) => a.status === 'need').length;
+    if (!n) return 'לפעילויות כבר יש הורים אחראים.';
+    return `לרוב הפעילויות כבר יש הורים אחראים, ${['', 'ולאחת', 'ולשתיים', 'ולשלוש', 'ולארבע'][n] || `ול־${n}`} עוד מחפשים.`;
+  }
+
   function activityTable(track, title) {
     const rows = KZ.program.activities.filter((a) => a.track === track);
     if (!rows.length) return '';
@@ -15,7 +24,7 @@
         <thead><tr><th>פעילות</th><th>מועד / הערות</th><th>סטטוס</th></tr></thead>
         <tbody>${rows.map((a) => `<tr>
           <td><strong>${a.emoji} ${esc(a.parentTitle || a.title)}</strong></td>
-          <td data-label="מתי">${esc([KZ.stationWhen(a), a.dateNote].filter(Boolean).join(' · '))}</td>
+          <td data-label="מתי"><span>${KZ.stationWhenHTML(a)}${noteOf(a) ? `<span class="when__note">${noteOf(a)}</span>` : ''}</span></td>
           <td data-label="סטטוס">${tag(a.status, a.statusText)}</td></tr>`).join('')}</tbody>
       </table></div>`, FO);
   }
@@ -29,9 +38,9 @@
       const P = KZ.program;
       const needs = [...P.activities.filter((a) => a.status === 'need').map((a) => a.parentTitle || a.title), ...P.orgTasks.filter((t) => t.status === 'need').map((t) => t.task)];
       return `
-        <header class="page-head"><span class="overline">על פי פגישת ההורים · ${esc(P.meeting)}</span>
+        <header class="page-head"><span class="overline">עודכן: ${esc(KZ.recordDate(P.updated))}</span>
           <h1>אזור ההורים</h1>
-          <p>תמונת מצב של שנת הבר.בת מצווה ב${esc(P.community)}: מה סוכם, מי אחראי.ת על מה, ואיפה עוד צריך ידיים. ${esc(P.schedulingNote)}</p></header>
+          <p>תמונת מצב של שנת הבר.בת מצווה ב${esc(P.community)}: מה סוכם, מי אחראי.ת על מה, ואיפה עוד צריך ידיים. ${esc(P.schedulingNote)} ${ownersLine()}</p></header>
 
         <section class="section card parents-now">
           <h2 style="margin-top:0">מה ההורים עושים עכשיו?</h2>

@@ -30,6 +30,23 @@
     const h = heb(date);
     return `${gematria(h.d)} ב${HEB_MONTHS[h.m] || h.m} ${gematria(h.y)}`;
   }
+  /* ---------- תאריך לתצוגה ---------- */
+  // כלל של נעמה (18.12.2026): אין תאריך לועזי בלי התאריך העברי לידו. לכן כל תאריך באתר עובר דרך הפונקציות האלה
+  const WEEKDAYS = ['יום ראשון', 'יום שני', 'יום שלישי', 'יום רביעי', 'יום חמישי', 'יום שישי', 'שבת'];
+  const asDate = (x) => (typeof x === 'string' ? KZ.parseISO(x) : x);
+  const glue = (s) => s.split(' ').join('\u00a0'); // שהתאריך לא יישבר באמצע שורה
+  const numDate = (x) => { const d = asDate(x); return `${d.getDate()}.${d.getMonth() + 1}.${d.getFullYear()}`; };
+  // "יום חמישי, 17.12.2026"
+  const dayDate = (x) => (x ? glue(`${WEEKDAYS[asDate(x).getDay()]}, ${numDate(x)}`) : '');
+  // "ז׳ בטבת" – בלי השנה, כי היא כבר בתאריך הלועזי לידו
+  const hebDay = (x) => { const h = heb(asDate(x)); return glue(`${gematria(h.d)} ב${HEB_MONTHS[h.m] || h.m}`); };
+  // "יום חמישי, 17.12.2026 · ז׳ בטבת" – למה שעוד יקרה
+  const fullDate = (x) => (x ? `${dayDate(x)} · ${hebDay(x)}` : '');
+  // "17.12.2026 · ז׳ בטבת" – למה שכבר נרשם (יומן, גיבוי, תג)
+  const recordDate = (x) => (x ? `${numDate(x)} · ${hebDay(x)}` : '');
+  // "יום אחד", "יומיים", "5 ימים"
+  const daysHe = (n) => (n === 1 ? 'יום אחד' : n === 2 ? 'יומיים' : `${n} ימים`);
+
   const isLeap = (y) => ((7 * y + 1) % 19) < 7;
   const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
 
@@ -196,7 +213,7 @@
   const stripAll = (s) => s.replace(/[֑-ׇ]/g, (c) => (c === '־' ? ' ' : '')).replace(/[׃׀|]/g, '');
 
   Object.assign(KZ, {
-    gematria, heb, hebStr, HEB_MONTHS, isLeap, mitzvahDate, nextShabbat, prevShabbat, addDays,
+    gematria, heb, hebStr, dayDate, fullDate, recordDate, daysHe, HEB_MONTHS, isLeap, mitzvahDate, nextShabbat, prevShabbat, addDays,
     hebcalRange, parashaFor, thisWeek, BOOKS, heRef, sefariaURL, fetchVerses, cleanSefaria,
     taamOf, tokenize, stripTaamim, stripAll, taamById: byId,
   });

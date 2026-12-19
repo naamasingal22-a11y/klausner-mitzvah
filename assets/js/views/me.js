@@ -27,10 +27,10 @@
     const defaultOpen = (S.bm && S.bm.date) || '';
     if (C.sealedAt) {
       const open = C.openOn && KZ.todayISO() >= C.openOn;
-      if (open) return `<div class="capsule kbox"><h3>💌 המכתב שכתבת לעצמך</h3><p class="small muted">נחתם ב־${KZ.fmtDate(new Date(C.sealedAt))}</p><p style="white-space:pre-wrap;font-size:1.05rem">${esc(C.text)}</p></div>`;
+      if (open) return `<div class="capsule kbox"><h3>💌 המכתב שכתבת לעצמך</h3><p class="small muted">נחתם ב־${KZ.recordDate(new Date(C.sealedAt))}</p><p style="white-space:pre-wrap;font-size:1.05rem">${esc(C.text)}</p></div>`;
       const days = C.openOn ? KZ.daysBetween(new Date(), KZ.parseISO(C.openOn)) : null;
       return `<div class="capsule kbox capsule--sealed"><div class="lock">🔒</div><h3>המכתב חתום</h3>
-        <p class="muted">${C.openOn ? `ייפתח ב־${KZ.fmtDate(C.openOn)} – עוד ${days} ימים.` : 'נחתם.'} אין הצצות 😉</p></div>`;
+        <p class="muted">${C.openOn ? `ייפתח ב${KZ.fullDate(C.openOn)} – ${days === 1 ? 'מחר!' : `עוד ${KZ.daysHe(days)}.`}` : 'נחתם.'} אין הצצות 😉</p></div>`;
     }
     return `<form class="capsule kbox" id="capsuleForm"><h3>⏳ קפסולת זמן</h3>
       <p class="small muted">כתבו מכתב לעצמכם. אחרי החתימה הוא יינעל – ויפתח רק ביום שתבחרו (כדאי: יום הבר.בת מצווה).</p>
@@ -44,18 +44,34 @@
   const backupDue = () => (S.lastBackup ? Date.now() - S.lastBackup >= MONTH : KZ.seeds() >= 30);
   function backupNote() {
     const last = S.lastBackup;
-    if (last && Date.now() - last < MONTH) return `<p class="small" style="margin:0 0 10px">✓ הגיבוי האחרון: ${KZ.fmtDate(new Date(last))}</p>`;
+    if (last && Date.now() - last < MONTH) return `<p class="small" style="margin:0 0 10px">✓ הגיבוי האחרון: ${KZ.recordDate(new Date(last))}</p>`;
     if (KZ.seeds() < 30) return '';
-    return `<p class="note" role="status" style="margin:0 0 10px">⏰ ${last ? `עבר חודש מהגיבוי האחרון (${KZ.fmtDate(new Date(last))}).` : `עוד לא ${KZ.g('שמרת', 'שמרת', 'שמרתם')} גיבוי.`} כדאי לשמור קובץ גיבוי עכשיו.</p>`;
+    return `<p class="note" role="status" style="margin:0 0 10px">⏰ ${last ? `עבר חודש מהגיבוי האחרון (${KZ.recordDate(new Date(last))}).` : `עוד לא ${KZ.g('שמרת', 'שמרת', 'שמרתם')} גיבוי.`} כדאי לשמור קובץ גיבוי עכשיו.</p>`;
   }
   const FOLDS = ['badges', 'capsule', 'album', 'journal', 'backup', 'phone'];
   // טעינת קובץ גיבוי: מהאזור האישי, וגם מהמסך הראשון של האפליקציה בטלפון
-  KZ.loadBackup = (file) => {
+  // הטעינה מחליפה הכול, ולכן שואלים קודם אם כבר יש כאן משהו. onBack – לאן חוזרים אם לא טענו
+  KZ.loadBackup = (file, onBack) => {
     if (!file) return;
     const r = new FileReader();
     r.onload = () => {
-      try { KZ.importState(JSON.parse(r.result)); } catch (e) { KZ.toast('הקובץ הזה לא נראה כמו גיבוי של האתר'); return; }
-      KZ.closeModal(); KZ.updateChrome(); KZ.toast('הגיבוי נטען ✓'); KZ.refresh();
+      let data = null;
+      try { data = JSON.parse(r.result); } catch (e) { data = null; }
+      if (!data || typeof data !== 'object' || !data.awards) {
+        KZ.modal(`<h2>זה לא קובץ גיבוי של האתר</h2><p>קובץ הגיבוי נמצא בדרך כלל בתיקיית ההורדות, והשם שלו מתחיל ב"המסע-שלי".</p>
+          <div class="btn-row"><button class="btn" data-act="close-modal">הבנתי</button></div>`, { onClose: onBack });
+        return;
+      }
+      const load = () => { KZ.importState(data); KZ.closeModal(); KZ.updateChrome(); KZ.toast('הגיבוי נטען ✓'); KZ.refresh(); };
+      if (!KZ.hasProgress()) { load(); return; }
+      const inFile = Object.values(data.awards).reduce((s, a) => s + ((a && a.pts) || 0), 0);
+      let loaded = false;
+      KZ.modal(`<h2>לטעון את הגיבוי?</h2><p>הוא יחליף את כל מה שכתוב עכשיו במכשיר הזה, ואי אפשר לבטל.</p>
+        <p class="small muted">בקובץ: ${inFile} גרעינים. במכשיר הזה: ${KZ.seeds()} גרעינים.</p>
+        <div class="btn-row"><button class="btn" data-yes style="background:var(--pom-deep)">כן, להחליף</button><button class="btn btn--ghost" data-act="close-modal">ביטול</button></div>`, {
+        onMount(m) { KZ.$('[data-yes]', m).addEventListener('click', () => { loaded = true; load(); }); },
+        onClose: () => { if (!loaded && onBack) onBack(); },
+      });
     };
     r.readAsText(file);
   };
@@ -77,7 +93,8 @@
       const fo = { def: 'journal' };
       const cap = capsuleFold();
       const p = S.profile;
-      const prompt = PROMPTS[KZ.isoWeek() % PROMPTS.length];
+      // יש טיוטה? נשארים עם השאלה שעליה התחילו לענות, גם אם בינתיים התחלף השבוע
+      const prompt = (S.drafts.journal && S.drafts.journal.prompt) || PROMPTS[KZ.isoWeek() % PROMPTS.length];
       const badgesGot = KZ.badges.filter((b) => S.badges[b.id]).length;
       return `
         <header class="page-head"><span class="overline">רק שלך · נשמר במכשיר הזה</span><h1>האזור האישי</h1></header>
@@ -85,7 +102,7 @@
           <div class="avatar">${p.avatar || '🦉'}</div>
           <div style="flex:1;min-width:180px">
             <h2 style="margin:0">${esc(p.name || 'בלי שם עדיין')}</h2>
-            <div class="muted small">${p.gender ? (p.gender === 'f' ? 'בת' : 'בן') : ''}${S.bm ? ` · ה${esc(S.bm.kind)}: ${esc(S.bm.parashaHe || KZ.fmtDate(S.bm.date))}` : ''}</div>
+            <div class="muted small">${p.gender ? (p.gender === 'f' ? 'בת' : 'בן') : ''}${S.bm ? ` · ה${esc(S.bm.kind)}: ${esc(S.bm.parashaHe || KZ.fullDate(S.bm.date))}` : ''}</div>
           </div>
           <button class="btn btn--ghost btn--sm" data-act="edit-profile">${icon('pen')} עריכה</button>
         </section>
@@ -105,7 +122,7 @@
             <label class="field"><span>${esc(prompt)}</span><textarea class="textarea" name="text" required maxlength="2000"></textarea></label>
             <button class="btn btn--sm" type="submit">${icon('pen')} הוספה ליומן</button>
           </form>
-          ${S.journal.length ? S.journal.map((j, i) => `<div class="journal-entry"><div class="when">${KZ.fmtDate(new Date(j.at))}</div><h4>${esc(j.title)}</h4><p>${esc(j.text)}</p><div class="journal-entry__tools"><button type="button" class="link-btn small" data-act="journal-edit" data-i="${i}">${icon('pen')} עריכה</button><button type="button" class="link-btn small" data-act="journal-delete" data-i="${i}">מחיקה</button></div></div>`).join('') : '<p class="muted">כאן יופיעו כל המחשבות שכתבתם באתגרים ובתחנות.</p>'}`, { ...fo, status: `${S.journal.length} רשומות` })}
+          ${S.journal.length ? S.journal.map((j, i) => `<div class="journal-entry"><div class="when">${KZ.recordDate(new Date(j.at))}</div><h4>${esc(j.title)}</h4><p>${esc(j.text)}</p><div class="journal-entry__tools"><button type="button" class="link-btn small" data-act="journal-edit" data-i="${i}">${icon('pen')} עריכה</button><button type="button" class="link-btn small" data-act="journal-delete" data-i="${i}">מחיקה</button></div></div>`).join('') : '<p class="muted">כאן יופיעו כל המחשבות שכתבתם באתגרים ובתחנות.</p>'}`, { ...fo, status: `${S.journal.length} רשומות` })}
 
         ${KZ.fold('me', 'backup', `${icon('download')} גיבוי ושחזור`, `<div class="card card--flat">
           <p class="small muted">כל ההתקדמות נשמרת רק בדפדפן הזה. כדאי לשמור קובץ גיבוי פעם בחודש – ואפשר לטעון אותו במכשיר אחר.</p>
@@ -127,14 +144,16 @@
         setTimeout(() => { const el = KZ.$('#fold-me-' + params[0], root); if (el) el.parentElement.scrollIntoView({ behavior: 'smooth' }); }, 50);
       }
       const cf = KZ.$('#capsuleForm', root);
+      if (cf) KZ.bindDraft(cf, 'capsule');
       if (cf) cf.addEventListener('submit', (e) => {
         e.preventDefault();
         const text = cf.text.value.trim(); if (!text) return;
-        KZ.modal(`<h2>לחתום את המכתב?</h2><p>אחרי החתימה אי אפשר יהיה לקרוא או לשנות אותו עד ${KZ.fmtDate(cf.openOn.value)}.</p>
+        KZ.modal(`<h2>לחתום את המכתב?</h2><p>אחרי החתימה אי אפשר יהיה לקרוא או לשנות אותו עד ${KZ.fullDate(cf.openOn.value)}.</p>
           <div class="btn-row"><button class="btn btn--tch" data-seal>${icon('lock')} כן, לחתום</button><button class="btn btn--ghost" data-act="close-modal">עוד רגע</button></div>`, {
           onMount(m) {
             KZ.$('[data-seal]', m).addEventListener('click', () => {
               Object.assign(S.capsule, { text, openOn: cf.openOn.value, sealedAt: Date.now() });
+              KZ.clearDraft('capsule');
               KZ.save(); KZ.closeModal();
               KZ.completeQuest('id-capsule');
               KZ.refresh();
@@ -143,16 +162,18 @@
         });
       });
       const jf = KZ.$('#journalForm', root);
+      KZ.bindDraft(jf, 'journal', { prompt: KZ.$('span', jf).textContent });
       jf.addEventListener('submit', (e) => {
         e.preventDefault();
         const text = jf.text.value.trim(); if (!text) return;
         KZ.addJournal(KZ.$('span', jf).textContent, text, 'free');
+        KZ.clearDraft('journal');
         KZ.award('journal:' + KZ.todayISO(), 5, 'כתיבה ביומן');
         KZ.checkBadges();
         KZ.refresh();
       });
       const imp = KZ.$('#importFile', root);
-      imp.addEventListener('change', () => KZ.loadBackup(imp.files[0]));
+      imp.addEventListener('change', () => { KZ.loadBackup(imp.files[0]); imp.value = ''; });
     },
   };
 
@@ -161,7 +182,7 @@
     const got = S.badges[b.id];
     KZ.modal(`<div class="celebrate"><div class="celebrate__icon" style="${got ? '' : 'filter:grayscale(1);opacity:.5'}">${got ? b.icon : '🔒'}</div>
       <h2>${esc(b.name)}</h2><p>${esc(b.desc)}</p>
-      <p class="muted small">${got ? `✓ נפתח ב־${KZ.fmtDate(new Date(got))}` : `איך משיגים: ${esc(b.hint)}`}</p></div>`);
+      <p class="muted small">${got ? `✓ נפתח ב־${KZ.recordDate(new Date(got))}` : `איך משיגים: ${esc(b.hint)}`}</p></div>`);
   };
 
   KZ.actions['album-add'] = () => {
@@ -175,10 +196,12 @@
       </form>`, {
       onMount(m) {
         const f = KZ.$('#albumForm', m);
+        KZ.bindDraft(f, 'album');
         f.addEventListener('submit', (e) => {
           e.preventDefault();
           const id = KZ.uid();
           S.album.unshift({ id, at: Date.now(), name: f.name.value.trim(), role: f.role.value.trim(), learned: f.learned.value.trim(), activity: f.activity.value.trim() });
+          KZ.clearDraft('album');
           KZ.save(); KZ.closeModal();
           const manual = Object.keys(S.awards).filter((k) => k.startsWith('album:manual:')).length;
           if (manual < 12) KZ.award('album:manual:' + id, 10, 'דמות חדשה באלבום');
@@ -206,10 +229,13 @@
       <form id="jEdit"><textarea class="textarea" name="text" required maxlength="2000">${esc(j.text)}</textarea>
       <div class="btn-row" style="margin-top:10px"><button class="btn" type="submit">${icon('check')} שמירה</button><button class="btn btn--ghost" type="button" data-act="close-modal">ביטול</button></div></form>`, {
       onMount(m) {
+        const key = 'edit:' + j.id; // ביטול = מוותרים על השינוי. סגירה אחרת = הטיוטה מחכה
+        KZ.bindDraft(KZ.$('#jEdit', m), key);
+        KZ.$('.btn--ghost', m).addEventListener('click', () => KZ.clearDraft(key));
         KZ.$('#jEdit', m).addEventListener('submit', (e) => {
           e.preventDefault();
           const text = e.target.text.value.trim(); if (!text) return;
-          j.text = text; KZ.save(); KZ.closeModal(); KZ.refresh(); KZ.toast('הרשומה עודכנה ✓');
+          j.text = text; KZ.clearDraft(key); KZ.save(); KZ.closeModal(); KZ.refresh(); KZ.toast('הרשומה עודכנה ✓');
         });
       },
     });
@@ -218,7 +244,7 @@
     const i = +el.dataset.i; const j = S.journal[i]; if (!j) return;
     KZ.modal(`<h2>למחוק את הרשומה?</h2><p>"${esc(j.text.length > 80 ? j.text.slice(0, 80) + '…' : j.text)}"</p><p class="small muted">אי אפשר לבטל את המחיקה (אלא אם יש לכם קובץ גיבוי).</p>
       <div class="btn-row"><button class="btn" data-yes style="background:var(--pom-deep)">כן, למחוק</button><button class="btn btn--ghost" data-act="close-modal">ביטול</button></div>`, {
-      onMount(m) { KZ.$('[data-yes]', m).addEventListener('click', () => { S.journal.splice(i, 1); KZ.save(); KZ.closeModal(); KZ.refresh(); }); },
+      onMount(m) { KZ.$('[data-yes]', m).addEventListener('click', () => { S.journal.splice(i, 1); KZ.clearDraft('edit:' + j.id); KZ.save(); KZ.closeModal(); KZ.refresh(); }); },
     });
   };
   KZ.actions.reset = () => {
