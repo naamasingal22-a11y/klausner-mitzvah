@@ -76,7 +76,7 @@
     return `<div class="station ${cls}">
       <button class="station__node" data-act="open-station" data-id="${a.id}" aria-label="${esc(a.title)}">${a.me ? '⭐' : a.emoji}</button>
       <button class="card station__card" data-act="open-station" data-id="${a.id}">
-        <div class="station__when">${icon('calendar')}<span>${KZ.stationWhenHTML(a)}${a.repeat && count ? ` · ${count} ${count === 1 ? 'פעם' : 'פעמים'}` : ''}</span></div>
+        <div class="station__when">${icon('calendar')}<span>${KZ.stationWhenHTML(a)}${a.repeat && count ? ` · ${count === 1 ? 'פעם\u00a0אחת' : count === 2 ? 'פעמיים' : `${count}\u00a0פעמים`}` : ''}</span></div>
         ${checkins(a.id).length ? `<span class="stamp ${a.id === justStamped ? 'fresh' : ''}">✓ הייתי!</span>` : ''}
         <div class="station__title">${esc(a.title)}</div>
         ${unmarked ? '<div class="station__ask">היית שם? אפשר עוד לסמן צ׳ק־אין.</div>' : ''}
@@ -198,7 +198,7 @@
             <label class="field" style="margin:8px 0 0"><span class="small">משהו שלמדתי ממנו.ה</span><input class="input" name="flearn" maxlength="200"></label>
           </div>
           <button class="btn btn--block" type="submit">${icon('check')} צ׳ק־אין · ‎+${a.seeds} גרעינים</button>
-        </form>` : `<p class="note">${esc(st.why || '')}</p>`}`;
+        </form>` : st.why ? `<p class="note">${esc(st.why)}</p>` : ''}`;
     KZ.modal(html, {
       focus: 'heading',
       onMount(m) {
