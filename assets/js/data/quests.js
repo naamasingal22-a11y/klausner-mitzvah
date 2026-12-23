@@ -183,7 +183,7 @@ KZ.quests.forEach((q) => { if (q.steps && !q.desc) q.desc = q.steps.map((s) => s
     { id: 'giving', icon: '🙌', name: 'ידיים טובות', desc: 'שלושה אתגרי קהילה ונתינה.', hint: 'השלימו 3 אתגרים בציר "קהילה"', test: (S) => qDone(S, 'community') >= 3 },
     { id: 'books', icon: '📚', name: 'תולעת ספרים', desc: 'שלושה אתגרי ידע ומסורת.', hint: 'השלימו 3 אתגרים בציר "ידע ומסורת"', test: (S) => qDone(S, 'knowledge') >= 3 },
     { id: 'four', icon: '🧭', name: 'ארבע כנפות', desc: 'לפחות אתגר אחד בכל אחד מארבעת הצירים.', hint: 'אתגר אחד בכל ציר', test: (S) => ['identity', 'social', 'community', 'knowledge'].every((p) => qDone(S, p) >= 1) },
-    { id: 'opening', icon: '🕯️', name: 'מפגש עם התפילה', desc: 'השתתפת במפגש עם התפילה.', hint: 'צ׳ק־אין במפגש עם התפילה', test: (S) => ci(S, 'prayer-opening') >= 1 },
+    { id: 'opening', icon: '🕯️', name: 'על הסידור והתפילה', desc: 'השתתפת במפגש "על הסידור והתפילה".', hint: 'צ׳ק־אין בתחנה "על הסידור והתפילה"', test: (S) => ci(S, 'prayer-opening') >= 1 },
     { id: 'shoko', icon: '☕', name: 'שוקו של שבת', desc: 'שלוש פעמים ב"שחרית עם שוקו".', hint: '3 צ׳ק־אינים בשחרית עם שוקו', test: (S) => ci(S, 'shoko') >= 3 },
     { id: 'gabbai', icon: '📋', name: 'יד ימין לגבאי', desc: 'השתתפת בסטאז׳ הגבאות.', hint: 'צ׳ק־אין בסטאז׳ גבאות', test: (S) => ci(S, 'gabbaut') >= 1 },
     { id: 'traveler', icon: '🗺️', name: 'על המפה', desc: 'חמש תחנות במסע.', hint: '5 צ׳ק־אינים בתחנות שונות', test: (S) => Object.keys(S.checkins).filter((k) => S.checkins[k].length).length >= 5 },

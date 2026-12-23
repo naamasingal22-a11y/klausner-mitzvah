@@ -37,13 +37,23 @@
   const glue = (s) => s.split(' ').join('\u00a0'); // שהתאריך לא יישבר באמצע שורה
   const numDate = (x) => { const d = asDate(x); return `${d.getDate()}.${d.getMonth() + 1}.${d.getFullYear()}`; };
   // "יום חמישי, 17.12.2026"
-  const dayDate = (x) => (x ? glue(`${WEEKDAYS[asDate(x).getDay()]}, ${numDate(x)}`) : '');
+  // שם היום צמוד לפסיק, והתאריך יכול לרדת שורה אחריו (בטקסט מוגדל או בטלפון צר הוא לא נשפך מהכרטיס)
+  const dayDate = (x) => (x ? `${glue(`${WEEKDAYS[asDate(x).getDay()]},`)} ${numDate(x)}` : '');
   // "ז׳ בטבת" – בלי השנה, כי היא כבר בתאריך הלועזי לידו
   const hebDay = (x) => { const h = heb(asDate(x)); return glue(`${gematria(h.d)} ב${HEB_MONTHS[h.m] || h.m}`); };
   // "יום חמישי, 17.12.2026 · ז׳ בטבת" – למה שעוד יקרה
-  const fullDate = (x) => (x ? `${dayDate(x)} · ${hebDay(x)}` : '');
+  const fullDate = (x) => (x ? `${dayDate(x)}\u00a0· ${hebDay(x)}` : ''); // הנקודה נשארת בסוף השורה, צמודה לתאריך
   // "17.12.2026 · ז׳ בטבת" – למה שכבר נרשם (יומן, גיבוי, תג)
-  const recordDate = (x) => (x ? `${numDate(x)} · ${hebDay(x)}` : '');
+  const recordDate = (x) => (x ? `${numDate(x)}\u00a0· ${hebDay(x)}` : '');
+  // חודש בלי יום: "אפריל 2027 · אדר ב׳–ניסן" – החודשים העבריים שבחודש הלועזי, מחושבים מהלוח
+  const GREG_MONTHS = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
+  const monthLabel = (ym) => {
+    const [y, m] = ym.split('-').map(Number);
+    const first = heb(new Date(y, m - 1, 1, 12)).m, last = heb(new Date(y, m, 0, 12)).m;
+    const hm = (x) => HEB_MONTHS[x] || x;
+    // ⁠ משני צדי המקף – שהטווח לא יישבר בין שתי שורות
+    return `${glue(`${GREG_MONTHS[m - 1]} ${y}`)} · ${glue(first === last ? hm(first) : `${hm(first)}\u2060–\u2060${hm(last)}`)}`;
+  };
   // "יום אחד", "יומיים", "5 ימים"
   const daysHe = (n) => (n === 1 ? 'יום אחד' : n === 2 ? 'יומיים' : `${n} ימים`);
 
@@ -213,7 +223,7 @@
   const stripAll = (s) => s.replace(/[֑-ׇ]/g, (c) => (c === '־' ? ' ' : '')).replace(/[׃׀|]/g, '');
 
   Object.assign(KZ, {
-    gematria, heb, hebStr, dayDate, fullDate, recordDate, daysHe, HEB_MONTHS, isLeap, mitzvahDate, nextShabbat, prevShabbat, addDays,
+    gematria, heb, hebStr, dayDate, fullDate, monthLabel, recordDate, daysHe, HEB_MONTHS, isLeap, mitzvahDate, nextShabbat, prevShabbat, addDays,
     hebcalRange, parashaFor, thisWeek, BOOKS, heRef, sefariaURL, fetchVerses, cleanSefaria,
     taamOf, tokenize, stripTaamim, stripAll, taamById: byId,
   });

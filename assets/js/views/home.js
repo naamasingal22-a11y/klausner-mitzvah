@@ -32,7 +32,7 @@
     </a>`;
   }
 
-  // הצעד הבא בלמידה: השיעור הבא בקורס, ואחרי הקורס – התרגול מהפרשה שלי
+  // הלימוד שלי: השיעור הבא בקורס, ואחרי הקורס – התרגול מהפרשה שלי. ("התחנה הבאה" היא המפגש הבא של הקבוצה – כרטיס נפרד)
   // מי שעוד לא נרשם.ה – קודם כול מכירים (למשל: הורה פתח.ה את האתר, סגר.ה את חלון ההיכרות והעביר.ה את הטלפון)
   function nextStepCard() {
     if (!S.onboarded) return `<div class="card next-step">
@@ -47,7 +47,7 @@
     if (i >= 0) {
       const l = L[i];
       return `<div class="card next-step">
-        <span class="overline">הצעד הבא שלך</span>
+        <span class="overline">הלימוד שלי · השיעור הבא</span>
         <h3>${l.emoji} שיעור ${i + 1} מתוך ${L.length}: ${esc(l.title)}</h3>
         <p class="small">${esc(l.goal)}</p>
         <div class="btn-row">
@@ -57,7 +57,7 @@
       </div>`;
     }
     return `<div class="card next-step">
-      <span class="overline">הצעד הבא שלך</span>
+      <span class="overline">הלימוד שלי</span>
       <h3>⭐ מתרגלים את הפסוקים שלי</h3>
       <p class="small">${KZ.g('סיימת', 'סיימת', 'סיימתם')} את הקורס! עכשיו מתרגלים את הקטע ש${KZ.g('תקרא', 'תקראי', 'תקראו')} בעלייה.</p>
       <div class="btn-row">

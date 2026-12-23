@@ -50,8 +50,11 @@
   // מפגשים מהשבוע האחרון שעוד לא סומנו: "היית במפגש? אפשר עוד לסמן צ׳ק־אין."
   KZ.unmarkedStations = (list) => list.filter((a) => !a.me && isOver(a) && !checkins(a.id).length && daysTo(a.date) >= -7);
 
-  // תאריך בתוך טקסט של התכנית: כותבים {2027-01-09}, ומוצגים היום, התאריך והתאריך העברי
-  const withDates = (s) => esc(s || '').replace(/\{(\d{4}-\d\d-\d\d)\}/g, (m, iso) => esc(KZ.fullDate(iso)));
+  // תאריך בתוך טקסט של התכנית: כותבים {2027-01-09}, ומוצגים היום, התאריך והתאריך העברי.
+  // חודש בלי יום: {2027-04} מוצג "אפריל 2027 · אדר ב׳–ניסן"
+  const withDates = (s) => esc(s || '')
+    .replace(/\{(\d{4}-\d\d-\d\d)\}/g, (m, iso) => esc(KZ.fullDate(iso)))
+    .replace(/\{(\d{4}-\d\d)\}/g, (m, ym) => esc(KZ.monthLabel(ym)));
   // מתי: התאריך (עם "היום" או "מחר" כשזה קרוב), והשעות יחד בשורה משלהן
   KZ.stationWhenHTML = (a) => {
     if (a.date) {
@@ -170,7 +173,7 @@
     const note = KZ.stationNoteHTML(a);
     const statusLine = a.status === 'need'
       ? `<div><b>מארגנים</b><span>מחפשים הורה שירים את זה – ${KZ.g('ספר', 'ספרי', 'ספרו')} להורים! 😉</span></div>`
-      : a.status === 'ok' ? '<div><b>מארגנים</b><span>יש הורה שמארגן את זה ✓</span></div>' : '';
+      : a.status === 'ok' ? `<div><b>מארגנים</b><span>${/אחראים/.test(a.statusText || '') ? 'יש הורים שמארגנים את זה ✓' : 'יש הורה שמארגן את זה ✓'}</span></div>` : '';
     const html = `
       <div style="font-size:42px;line-height:1">${a.emoji}</div>
       <h2 style="margin-top:8px">${esc(a.title)}</h2>

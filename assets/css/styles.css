@@ -475,6 +475,13 @@ main { display: block; outline: none; min-height: 60vh; }
 .station__when { font-size: .88rem; font-weight: 800; color: var(--sky-deep); display: flex; align-items: center; gap: 6px; }
 .station__title { font-weight: 800; margin: 2px 0 6px; padding-inline-end: 0; }
 .station--done .station__title { padding-inline-end: 64px; }
+.station--done .station__when { padding-inline-end: 88px; } /* שהחותמת "✓ הייתי!" לא תכסה את התאריך */
+.station__card { min-width: 0; }
+/* בטלפון: החותמת עומדת מעל התאריך (ריווח בצד היה מוציא את הכרטיס מהמסך) */
+@media (max-width: 759px) {
+  .station--done .station__card { padding-top: calc(8px + 2.4rem); } /* גדל עם גודל הטקסט, כמו החותמת */
+  .station--done .station__when, .station--done .station__title { padding-inline-end: 0; }
+}
 .station__tags { display: flex; gap: 6px; flex-wrap: wrap; }
 .station--me .station__card { background: var(--marker-soft); border-color: var(--edge); }
 .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: var(--fs-xs); color: var(--ink-2); }
